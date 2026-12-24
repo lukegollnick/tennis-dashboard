@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Tennis-Prognosen</title>
+<meta name="claude:search" content="Deutschsprachiges Dashboard für ATP-Tennisprognosen: Tabelle anstehender Begegnungen mit Modellwahrscheinlichkeit, Buchmacherquoten und Value, frei einstellbare Filter, Detailansicht je Begegnung und Erfolgskontrolle der Strategien. Ähnlich einem Sportanalyse- oder Quotenvergleichsportal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1620);--flaeche:light-dark(#f1f5f9,#142331);--ink:light-dark(#0d1b2a,#e9f0f6);--leise:light-dark(#4a5d70,#a3b5c5);
+--linie:light-dark(#d5dee7,#283b4c);--platz:light-dark(#0b57a4,#0a4583);--link:light-dark(#0b57a4,#7dbbf5);--ball:#dcf247;--gut:light-dark(#0a7a45,#4fd694);--gutf:light-dark(#dcf5e7,#12402b);
+--warn:light-dark(#9a4a00,#ffb765);--warnf:light-dark(#fdeedb,#46300f);--schlecht:light-dark(#b3261e,#ff9d94);--schlechtf:light-dark(#fce4e2,#4a1d1a);
+--s1:light-dark(#0b57a4,#7dbbf5);--s2:light-dark(#c2410c,#ff9a5c);--s3:light-dark(#0a7a45,#4fd694);--s4:light-dark(#8e24aa,#dd8cf0);--s5:light-dark(#8a6d00,#e5c640);--s6:light-dark(#475569,#a9b8c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}h2{font-size:24px;font-weight:700}h3{font-size:18px;font-weight:700}p{margin:0;max-width:75ch}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.innen{max-width:1320px;margin:auto;padding-inline:20px}
+header{background:var(--platz);color:#fff}header .innen{padding-block:20px 0;display:grid;gap:14px}
+.kopf{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}h1{font-size:34px;font-weight:800}
+.stand{font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.stand b{font-weight:600}
+.stand button{background:none;border:1px solid #ffffff80;border-radius:6px;padding:6px 12px;min-height:36px;color:#fff}
+nav{display:flex;gap:4px;overflow-x:auto}nav a{color:#fff;text-decoration:none;padding:12px 16px;font-weight:600;border-bottom:5px solid transparent;white-space:nowrap}
+nav a[aria-current=page]{border-color:var(--ball)}
+main{padding-block:22px 60px}section{display:grid;gap:22px}[hidden]{display:none!important}
+.meldung{background:var(--warnf);color:var(--ink);padding:12px 16px;border-radius:8px}.meldung.rot{background:var(--schlechtf)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--flaeche);border:1px solid var(--linie);border-radius:99px;padding:8px 16px;min-height:44px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--platz);color:#fff;border-color:var(--platz)}
+details.filter{background:var(--flaeche);border-radius:10px;padding:0 16px}details.filter summary{padding:13px 0;font-weight:600;cursor:pointer;min-height:44px}
+.felder{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px 14px;padding-bottom:16px}
+.felder label{display:grid;gap:4px;font-size:14px;color:var(--leise)}
+input:not([type=checkbox]),select{width:100%;min-height:44px;border:1px solid var(--linie);border-radius:7px;background:var(--bg);padding:8px 10px;font-size:16px;color:var(--ink)}
+.zeile{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}.leise{color:var(--leise);font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--leise);border-bottom:2px solid var(--linie);padding:8px 10px;vertical-align:bottom}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;min-height:30px;align-items:end}th button:focus-visible{outline:3px solid var(--link)}th[aria-sort] button{color:var(--ink)}
+td{border-bottom:1px solid var(--linie);padding:9px 10px;vertical-align:top}.r{text-align:right}th.r button{justify-content:end}
+#tab tbody tr{cursor:pointer}#tab tbody tr:hover{background:var(--flaeche)}
+.match{background:none;border:0;padding:0;text-align:left;color:var(--link);font-weight:600}
+.val{display:inline-block;border-radius:6px;padding:2px 8px;font-weight:700;white-space:nowrap}.v1{background:var(--gutf);color:var(--gut)}.v2{background:var(--gut);color:var(--bg)}.v3{background:var(--ball);color:#1b2600}.v0{color:var(--leise);font-weight:500;padding-inline:0}
+.st{white-space:nowrap}.st::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--gut)}.st.m::before{background:var(--s5)}.st.s::before{background:var(--schlecht)}
+.warnz{color:var(--warn);font-size:13px;font-weight:600}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--leise);font:13px Figtree,system-ui,sans-serif}.gitter{stroke:var(--linie)}.null{stroke:var(--leise)}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}.block{display:grid;gap:10px;align-content:start}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(1100px,100%);max-width:none;height:100dvh;max-height:none;margin:0 0 0 auto}dialog::backdrop{background:#04101ccc}
+.dkopf{background:var(--platz);color:#fff;padding:18px 20px;position:sticky;top:0;z-index:3;display:grid;gap:4px}.dkopf h2{font-size:26px;padding-right:110px}
+.zu{position:absolute;right:16px;top:16px;background:#fff;color:#0b2a4a;border:0;border-radius:7px;padding:9px 16px;min-height:44px;font-weight:700}.dinhalt{padding:20px;display:grid;gap:30px}
+.duell{display:grid;gap:12px}.pb{display:grid;grid-template-columns:120px 62px minmax(0,1fr) 62px;gap:10px;align-items:center}.pb i{display:flex;height:24px;border-radius:5px;overflow:hidden;background:var(--s2)}.pb i span{background:var(--s1);border-right:3px solid var(--bg)}
+.vgl td:nth-child(2){text-align:center;color:var(--leise)}.vgl td:first-child{text-align:right}.vgl td{width:34%}.besser{font-weight:800}
+.erk{display:grid;grid-template-columns:180px minmax(0,1fr) 58px;gap:6px 12px;align-items:center;font-size:15px}.erk .b{height:18px;position:relative;background:linear-gradient(var(--leise),var(--leise)) center/1px 100% no-repeat}.erk .b span{position:absolute;top:0;bottom:0;border-radius:3px}
+.fa{background:var(--s1)}.fb{background:var(--s2)}.legende{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.legende label{display:flex;gap:6px;align-items:center;min-height:32px}.legende u{width:16px;height:5px;border-radius:3px;display:inline-block}
+ul{margin:0;padding-left:20px}li{margin:4px 0}.sieg{color:var(--gut);font-weight:700}.nied{color:var(--schlecht);font-weight:700}
+.zahlen{display:flex;flex-wrap:wrap;gap:14px 38px}.zahlen div{display:grid}.zahlen b{font-size:28px;font-weight:800;line-height:1.1}.zahlen span{font-size:14px;color:var(--leise)}
+.tipp{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 11px;border-radius:7px;font-size:14px;z-index:20;max-width:280px}
+#einrichten form{display:grid;gap:14px;max-width:560px}.haupt{background:var(--platz);color:#fff;border:0;border-radius:7px;min-height:46px;padding:10px 20px;font-weight:700;justify-self:start}
+circle.pt{cursor:pointer}
+@media(max-width:820px){.zwei{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}
+#tab thead{display:none}#tab,#tab tbody{display:block}#tab tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;padding:13px 0;border-bottom:1px solid var(--linie)}
+#tab td{display:block;border:0;padding:0;text-align:left;overflow-wrap:anywhere}#tab td::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--leise)}#tab td.breit{grid-column:1/-1}#tab td.breit::before{display:none}#tab td.ganz{grid-column:1/-1}
+.pb{grid-template-columns:52px minmax(0,1fr) 52px}.pb em{grid-column:1/-1;margin-bottom:-8px}.erk{grid-template-columns:118px minmax(0,1fr) 50px;font-size:14px}.dkopf h2{font-size:21px}.scroll table{font-size:14px}}
+.pb em{font-style:normal;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.val,.chip{transition:background .15s}}
+.ganz{white-space:nowrap}
+</style>
+</head>
+<body>
+<header><div class="innen">
+<div class="kopf"><h1>Tennis-Prognosen</h1><div class="stand"><span id="stand">Daten werden geladen …</span><button id="neu" type="button">Neu laden</button></div></div>
+<nav aria-label="Bereiche"><a href="#begegnungen">Begegnungen</a><a href="#leistung">Modellleistung</a><a href="#betrieb">Betrieb</a></nav>
+</div></header>
+<main class="innen">
+<div id="meldungen" style="display:grid;gap:10px;margin-bottom:18px"></div>
+<section id="einrichten" hidden>
+<h2>Mit den privaten Daten verbinden</h2>
+<p>Diese Seite enthält selbst keine Daten. Sie lädt sie mit deinem persönlichen Lesezugang direkt aus deinem privaten GitHub-Repository. Der Zugang bleibt nur in diesem Browser gespeichert.</p>
+<form id="zugang"><label>Repository (Besitzer/Name)<input id="repo" autocomplete="off" placeholder="besitzer/repository" required></label>
+<label>GitHub-Zugangstoken (nur Lesen)<input id="token" type="password" autocomplete="off" required></label><button class="haupt">Verbinden</button><p id="zfehler" class="nied" role="alert"></p></form>
+</section>
+<section id="begegnungen" hidden>
+<div class="chips" id="vorgaben" role="group" aria-label="Schnellfilter"></div>
+<details class="filter" id="fdet"><summary>Alle Filter <span id="faktiv" class="leise"></span></summary><div class="felder" id="felder"></div></details>
+<div class="block"><div class="zeile"><h2 id="anzahl"></h2><span class="leise" id="erl"></span></div>
+<div id="streu"></div><table id="tab"><thead></thead><tbody></tbody></table><p id="leer" class="leise"></p></div>
+<div class="block" id="ohnetermin"></div>
+<p class="leise">Value = Modellwahrscheinlichkeit × Quote − 1. Simulierte Auswertung, keine Wettempfehlung. Bei Aufgabe eines Spielers rechnen Buchmacher unterschiedlich ab; diese Regeln liefert die Datenquelle nicht.</p>
+</section>
+<section id="leistung" hidden></section>
+<section id="betrieb" hidden></section>
+</main>
+<dialog id="detail" aria-labelledby="dtitel"></dialog>
+<div class="tipp" id="tipp" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s),e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const da=v=>v!==null&&v!==undefined&&v===v,F='–',num=(v,n=2)=>da(v)?Number(v).toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n}).replace('-','−'):F;
+const pz=(v,n=1,vz)=>da(v)?(vz&&v>0?'+':'')+num(v*100,n)+'\u00a0%':F;
+const zeit=(s,o={weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})=>s?new Date(s).toLocaleString('de-DE',{timeZone:'Europe/Berlin',...o}):F;
+const alter=s=>{const m=(Date.now()-new Date(s))/6e4;return m<1?'gerade eben':m<90?`vor ${Math.round(m)} Min.`:m<2880?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} Tagen`};
+const lager={get(k){try{return JSON.parse(localStorage.getItem('tp-'+k))}catch{return null}},set(k,v){try{v===null?localStorage.removeItem('tp-'+k):localStorage.setItem('tp-'+k,JSON.stringify(v))}catch{}}};
+const RUNDEN={Q1:'Quali 1',Q2:'Quali 2',Q3:'Quali 3',R128:'1. Runde (128)',R64:'Runde der 64',R32:'Runde der 32',R16:'Achtelfinale',QF:'Viertelfinale',SF:'Halbfinale',F:'Finale',RR:'Gruppenphase',BR:'Platz 3'},BELAG={Hard:'Hartplatz',Clay:'Sand',Grass:'Rasen',Carpet:'Teppich'};
+const runde=r=>RUNDEN[r]||r||F,belag=(b,h)=>(BELAG[b]||'unbekannt')+(h===1?' (Halle)':'');
+let D=null,sort=['start',1],LGR='hauptfeld',LMOD='v2.1';
+const LEER={min:'',max:'',buch:'beste',qmin:'',qmax:'',turnier:'',kat:'',feld:'',belag:'',runde:'',std:'',modell:'21',uns:'',qual:'',rolle:'',such:''};
+let f={...LEER,...(lager.get('filter')||{})};
+const VOR=[['Alle Begegnungen',{}],['Value über 2 %',{min:'2'}],['Value über 5 %',{min:'5'}],['Value über 10 %, ohne Obergrenze',{min:'10'}],['Value über 20 %',{min:'20'}],['Nächste 24 Stunden',{std:'24'}],['Nur Qualifikation',{feld:'quali'}]];
+
+/* ---------- Laden ---------- */
+async function hole(){
+  const el=document.getElementById('daten');if(el)return JSON.parse(el.textContent);
+  const z=lager.get('zugang');
+  if(z){const r=await fetch(`https://api.github.com/repos/${z.repo}/contents/dashboard/daten.json?ref=daten`,{headers:{Authorization:'Bearer '+z.token,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});
+    if(r.ok)return r.json();const x=new Error({401:'GitHub lehnt den Zugang ab. Der Token ist falsch oder abgelaufen.',403:'GitHub verweigert den Zugriff. Prüfe die Rechte des Tokens (Contents: Read-only).',404:'Datei nicht gefunden. Prüfe Repository-Namen und ob der Token dieses Repository einschließt.'}[r.status]||'GitHub antwortet mit Fehler '+r.status);x.zugang=[401,403,404].includes(r.status);throw x}
+  try{const r=await fetch('daten.json',{cache:'no-store'});if(r.ok)return await r.json()}catch{}
+  const x=new Error('');x.zugang=true;throw x}
+async function lade(){
+  $('#neu').disabled=true;
+  try{D=await hole();$('#zfehler').textContent='';zeichne()}
+  catch(x){if(x.zugang){$('#einrichten').hidden=false;for(const i of['begegnungen','leistung','betrieb'])$('#'+i).hidden=true;$('#stand').textContent='Nicht verbunden';$('#zfehler').textContent=x.message;const z=lager.get('zugang');if(z)$('#repo').value=z.repo}
+    else{$('#stand').textContent='Laden fehlgeschlagen';$('#meldungen').innerHTML=`<div class="meldung rot">Die Daten konnten nicht geladen werden (${e(x.message)}). ${D?'Angezeigt wird der letzte Stand.':'Prüfe die Internetverbindung und lade neu.'}</div>`}}
+  $('#neu').disabled=false}
+$('#neu').onclick=lade;
+$('#zugang').onsubmit=ev=>{ev.preventDefault();lager.set('zugang',{repo:$('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token:$('#token').value.trim()});$('#token').value='';lade()};
+
+/* ---------- Rahmen ---------- */
+function zeichne(){
+  $('#einrichten').hidden=true;const std=(Date.now()-new Date(D.stand))/36e5;
+  $('#stand').innerHTML=`Datenstand <b>${e(zeit(D.stand))} Uhr</b> (${e(alter(D.stand))})`;
+  const m=[];if(D.hinweis)m.push(['',D.hinweis]);if(std>5)m.push(['rot','Die Daten sind älter als 5 Stunden. Die angezeigten Quoten können überholt sein; der automatische Lauf ist möglicherweise ausgefallen.']);
+  const lf=D.betrieb.laeufe[0];if(lf&&lf.fehler&&lf.fehler.length)m.push(['rot','Im letzten Lauf sind Schritte fehlgeschlagen: '+lf.fehler.join(', ')+'.']);
+  $('#meldungen').innerHTML=m.map(([k,t])=>`<div class="meldung ${k}">${e(t)}</div>`).join('');
+  filterfelder();tabelle();leistung();betrieb();seite()}
+function seite(){if(!D)return;const h=location.hash.slice(1),t=['leistung','betrieb'].includes(h)?h:'begegnungen';
+  for(const i of['begegnungen','leistung','betrieb'])$('#'+i).hidden=i!==t;
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(t==='begegnungen')streu();if(t==='leistung')kurven();
+  const b=h.startsWith('m-')&&D.begegnungen.find(x=>kid(x)===h);b?detail(b):$('#detail').open&&$('#detail').close()}
+const kid=m=>'m-'+m.id.replace(/[^A-Za-z0-9]+/g,'-');
+addEventListener('hashchange',seite);
+
+/* ---------- Zeilen und Filter ---------- */
+const ek=()=>f.modell==='20'?'ev20':'ev21',pk=()=>f.modell==='20'?'p20':'p21';
+function zeilen(){const out=[],jetzt=Date.now();
+  for(const m of D.begegnungen){if(new Date(m.start)<=jetzt)continue;
+    for(const s of[0,1]){const p0=m[pk()],p=da(p0)?(s?1-p0:p0):null,po=da(m.p_ohne)?(s?1-m.p_ohne:m.p_ohne):null;
+      const alt=q=>(jetzt-new Date(q.bestaetigt))/36e5>5,ok=(m.quoten||[]).filter(q=>q.status==='ok'&&!alt(q)),o=q=>s?q.b:q.a;
+      let qs=f.buch==='beste'?(ok.length?[ok.reduce((x,y)=>o(y)>o(x)?y:x)]:[]):f.buch==='alle'?ok:ok.filter(q=>q.id===f.buch);
+      if(!qs.length)qs=[null];
+      for(const q of qs)out.push({m,s,q,sp:s?m.b:m.a,p,po,quote:q?o(q):null,ev:q&&da(q[ek()][s])?q[ek()][s]:null,fair:p?1/p:null,start:m.start,turnier:m.turnier||'',runde:m.runde||'',match:m.a,buch:q?q.name:'',sd:m.sd,qp:m.qualitaet?m.qualitaet.punkte:null,akt:q?q.bestaetigt:m.prognose_zeit||''})}}
+  return out}
+function passt(z){const m=z.m,n=k=>f[k]===''?null:Number(String(f[k]).replace(',','.')),x=n('min'),y=n('max');
+  if(x!==null&&!(da(z.ev)&&z.ev*100>x))return false;if(y!==null&&!(da(z.ev)&&z.ev*100<=y))return false;
+  if(n('qmin')!==null&&!(z.quote>=n('qmin')))return false;if(n('qmax')!==null&&!(da(z.quote)&&z.quote<=n('qmax')))return false;
+  if(!['beste','alle'].includes(f.buch)&&!z.q)return false;
+  if(f.turnier&&m.turnier!==f.turnier||f.kat&&m.kategorie!==f.kat||f.belag&&m.belag!==f.belag||f.runde&&m.runde!==f.runde)return false;
+  if(f.feld&&(f.feld==='quali')!==m.quali)return false;
+  if(f.std&&new Date(m.start)-Date.now()>f.std*36e5)return false;
+  if(f.uns&&!(f.uns==='mittel'?['niedrig','mittel']:[f.uns]).includes(m.unsicherheit))return false;
+  if(f.qual&&!(m.qualitaet&&(f.qual==='mittel'?['hoch','mittel']:[f.qual]).includes(m.qualitaet.stufe)))return false;
+  if(f.rolle){const pm=m.p_markt;if(!da(pm))return false;const fav=(z.s?1-pm:pm)>=.5;if(fav!==(f.rolle==='fav'))return false}
+  if(f.such&&!`${m.a} ${m.b} ${m.turnier}`.toLowerCase().includes(f.such.toLowerCase()))return false;return true}
+function filterfelder(){
+  const u=k=>[...new Set(D.begegnungen.map(m=>m[k]).filter(Boolean))].sort(),B=new Map();D.begegnungen.forEach(m=>m.quoten.forEach(q=>B.set(q.id,q.name)));
+  for(const [i,n] of[['pinnacle','Pinnacle'],['bet365','Bet365'],['betway','Betway'],['unibet-uk','Unibet'],['willhill','William Hill'],['marathonbet','Marathonbet']])if(!B.has(i))B.set(i,n+' (derzeit keine Quote)');
+  const sel=(k,t,o)=>`<label>${t}<select id="f-${k}">${o.map(([v,n])=>`<option value="${e(v)}"${f[k]===v?' selected':''}>${e(n)}</option>`).join('')}</select></label>`,
+  inp=(k,t,p)=>`<label>${t}<input id="f-${k}" inputmode="decimal" value="${e(f[k])}" placeholder="${p}"></label>`,a=(k,n=x=>x)=>[['','Alle'],...u(k).map(x=>[x,n(x)])];
+  $('#felder').innerHTML=inp('min','Mindest-Value in %','z. B. 7,5')+inp('max','Höchst-Value in %','unbegrenzt')+sel('buch','Buchmacher',[['beste','Beste Quote je Spieler'],['alle','Alle Buchmacher einzeln'],...B])+inp('qmin','Mindestquote','z. B. 1,50')+inp('qmax','Höchstquote','unbegrenzt')
+  +sel('turnier','Turnier',a('turnier'))+sel('kat','Turnierkategorie',a('kategorie'))+sel('feld','Feld',[['','Alle'],['haupt','Hauptfeld'],['quali','Qualifikation']])+sel('belag','Belag',a('belag',x=>BELAG[x]||x))+sel('runde','Runde',a('runde',runde))
+  +sel('std','Spielbeginn',[['','Beliebig'],...['6','12','24','48'].map(h=>[h,`in den nächsten ${h} Stunden`])])+sel('modell','Modell',[['21','v2.1 (Hauptmodell)'],['20','v2.0 (Vergleich)']])
+  +sel('uns','Modellunsicherheit',[['','Alle'],['niedrig','nur niedrig'],['mittel','höchstens mittel'],['hoch','nur hoch']])+sel('qual','Datenqualität',[['','Alle'],['hoch','nur hoch'],['mittel','mindestens mittel'],['niedrig','nur niedrig']])
+  +sel('rolle','Favorit oder Außenseiter',[['','Beide'],['fav','Favoriten'],['aus','Außenseiter']])+`<label>Suche<input id="f-such" value="${e(f.such)}" placeholder="Spieler oder Turnier"></label>`;
+  for(const k in LEER){const el=$('#f-'+k);if(el){if(el.tagName==='SELECT'&&el.value!==f[k])f[k]=el.value=LEER[k];el.oninput=()=>{f[k]=el.value.trim();lager.set('filter',f);tabelle()}}}
+  $('#vorgaben').innerHTML=VOR.map(([n],i)=>`<button class="chip" type="button" data-i="${i}">${e(n)}</button>`).join('');
+  $('#vorgaben').onclick=ev=>{const i=ev.target.dataset.i;if(i===undefined)return;f={...LEER,modell:f.modell,...VOR[i][1]};lager.set('filter',f);if(f.min!=='')sort=['ev',-1];filterfelder();tabelle()}}
+const SP=[['start','Beginn'],['turnier','Turnier'],['runde','Runde'],['match','Begegnung'],['sp','Bewerteter Spieler'],['buch','Buchmacher'],['quote','Quote','r'],['fair','Faire Quote','r'],['p','Gewinn-Wkt.','r'],['ev','Value','r'],['sd','Unsicherheit'],['qp','Datenqualität'],['akt','Aktualisiert']];
+const stufe=(s,gutHoch)=>s?`<span class="st ${s==='mittel'?'m':(s==='hoch')===gutHoch?'':'s'}">${e(s)}</span>`:F;
+const val=v=>da(v)?`<span class="val ${v>=.1?'v3':v>=.05?'v2':v>.02?'v1':'v0'}">${pz(v,1,1)}</span>`:F;
+let sicht=[];
+function tabelle(){
+  const V=VOR.findIndex(([,x])=>JSON.stringify({...LEER,modell:f.modell,...x})===JSON.stringify(f));document.querySelectorAll('.chip[data-i]').forEach((c,i)=>c.setAttribute('aria-pressed',i===V));
+  const n=Object.keys(LEER).filter(k=>f[k]!==LEER[k]).length;$('#faktiv').textContent=n?`(${n} aktiv)`:'';
+  const [k,r]=sort;sicht=zeilen().filter(passt).sort((x,y)=>{const a=x[k],b=y[k],l=v=>!da(v)||v==='';return l(a)-l(b)||(a<b?-r:a>b?r:0)||(x.start<y.start?-1:x.start>y.start?1:0)||x.m.id.localeCompare(y.m.id)||x.s-y.s});
+  const mz=new Set(sicht.map(z=>z.m.id)).size;$('#anzahl').textContent=mz===1?'1 Begegnung':`${mz} Begegnungen`;$('#erl').textContent=`${sicht.length} Zeilen, je Spieler${f.buch==='alle'?' und Buchmacher':''} eine. Uhrzeiten in deutscher Zeit.`;
+  $('#tab thead').innerHTML='<tr>'+SP.map(([i,t,c])=>`<th class="${c||''}"${i===k?` aria-sort="${r>0?'ascending':'descending'}"`:''}><button type="button" data-k="${i}">${t}${i===k?(r>0?' ↑':' ↓'):''}</button></th>`).join('')+'</tr>';
+  $('#tab tbody').innerHTML=sicht.slice(0,600).map((z,i)=>{const m=z.m,w=(z.ev>=.15||m.unsicherheit==='hoch'||m.qualitaet?.stufe==='niedrig'||z.q?.ausreisser),ers=m.anker&&m.anker!=='pinnacle',
+    zt=[zeit(m.start),e(m.turnier),e(runde(m.runde))+(m.quali?' <span class="warnz">Quali</span>':''),`<button class="match" type="button">${e(m.a)} – ${e(m.b)}</button>`,`<b>${e(z.sp)}</b>`,z.q?e(z.q.name):`<span class="leise">${e(m.status==='ok'?'keine aktuelle Quote':m.status)}</span>`,num(z.quote),num(z.fair),da(z.p)?pz(z.p):da(z.po)?`<span title="Modell ohne Marktquote">${pz(z.po)}*</span>`:F,val(z.ev)+(w&&da(z.ev)?' <span class="warnz">prüfen</span>':'')+(ers&&da(z.ev)?'<br><span class="leise">ohne Pinnacle</span>':''),stufe(m.unsicherheit,false),stufe(m.qualitaet?.stufe,true),z.akt?zeit(z.akt,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):F];
+    return `<tr data-i="${i}">`+zt.map((t,j)=>`<td data-l="${SP[j][1]}" class="${SP[j][2]||''}${j===3?' breit':''}">${t}</td>`).join('')+'</tr>'}).join('');
+  $('#leer').textContent=sicht.length?(sicht.length>600?'Nur die ersten 600 Zeilen werden gezeigt. Bitte Filter setzen. ':'')+(sicht.some(z=>!da(z.p)&&da(z.po))?'* Modell ohne Marktquote, ungenauer; daraus wird kein Value berechnet.':''):D.begegnungen.length?'Keine Begegnung erfüllt diese Filter. Ohne aktuelle Quote gibt es keinen Value.':'Zurzeit stehen keine Begegnungen mit Termin an.';
+  const o=D.ohne_termin||[];$('#ohnetermin').innerHTML=o.length&&!f.min?`<details class="filter"><summary>${o.length} angesetzte Begegnungen noch ohne Termin</summary><ul style="padding-bottom:14px">${o.map(x=>`<li>${e(x.a)} – ${e(x.b)} <span class="leise">${e(x.turnier)}${da(x.p_ohne)?`, Modell ohne Quote: ${pz(x.p_ohne)} für ${e(x.a)}`:''}</span></li>`).join('')}</ul></details>`:'';
+  streu()}
+$('#tab').onclick=ev=>{const b=ev.target.closest('button[data-k]');if(b){const k=b.dataset.k;sort=sort[0]===k?[k,-sort[1]]:[k,['ev','p','quote','qp'].includes(k)?-1:1];return tabelle()}
+  const t=ev.target.closest('tbody tr');if(t)location.hash=kid(sicht[t.dataset.i].m)};
+
+/* ---------- Diagramme ---------- */
+const tipp=$('#tipp');function zeige(ev,t){tipp.textContent=t;tipp.hidden=false;const b=tipp.getBoundingClientRect();tipp.style.left=Math.max(6,Math.min(innerWidth-b.width-6,ev.clientX+12))+'px';tipp.style.top=Math.max(6,ev.clientY-b.height-12)+'px'}
+document.addEventListener('pointermove',ev=>{const t=ev.target.closest?.('[data-t]');t?zeige(ev,t.dataset.t):tipp.hidden=true});
+document.addEventListener('scroll',()=>tipp.hidden=true,true);
+const schritte=(a,b,n=5)=>{const r=(b-a)||1,p=10**Math.floor(Math.log10(r/n)),s=[1,2,5,10].map(x=>x*p).find(x=>r/x<=n)||p,o=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-6;v+=s)o.push(+v.toFixed(10));return o};
+function streu(){const el=$('#streu'),z=sicht.filter(x=>da(x.ev)&&da(x.quote));if(z.length<2||$('#begegnungen').hidden){el.innerHTML='';return}
+  const W=el.clientWidth||600,H=230,l=52,r=14,t=26,b=36,q=z.map(x=>Math.log(x.quote)),x0=Math.min(...q)-.05,x1=Math.max(...q)+.05,y0=Math.min(-.02,...z.map(x=>x.ev))-.01,y1=Math.max(.05,...z.map(x=>x.ev))+.01,X=v=>l+(Math.log(v)-x0)/(x1-x0)*(W-l-r),Y=v=>t+(y1-v)/(y1-y0)*(H-t-b);
+  let lx=-99;const xt=[1.05,1.1,1.2,1.3,1.5,1.7,2,2.5,3,4,5,7,10,15,25,50,100].filter(v=>Math.log(v)>=x0&&Math.log(v)<=x1&&X(v)-lx>44&&(lx=X(v),1));
+  el.innerHTML=`<svg height="${H}" role="img" aria-label="Value nach Quote für die gefilterten Zeilen">${schritte(y0,y1,4).map(v=>`<line class="${v===0?'null':'gitter'}" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${pz(v,0)}</text>`).join('')}${xt.map(v=>`<text x="${X(v)}" y="${H-14}" text-anchor="middle">${num(v)}</text>`).join('')}<text x="0" y="12">Value</text><text x="${W-r}" y="${H}" text-anchor="end">Quote</text>
+  ${z.slice(0,800).map(x=>`<circle class="pt" data-id="${kid(x.m)}" data-t="${e(`${x.sp} (${x.m.a} – ${x.m.b}), ${x.buch}: Quote ${num(x.quote)}, Value ${pz(x.ev,1,1)}`)}" cx="${X(x.quote)}" cy="${Y(x.ev)}" r="7" fill="${x.ev>.02?'var(--s3)':'var(--s6)'}" fill-opacity="${x.ev>.02?.9:.45}" stroke="var(--bg)"/>`).join('')}</svg>`;
+  el.onclick=ev=>{const i=ev.target.dataset?.id;if(i)location.hash=i}}
+function linien(el,reihen,{H=260,fy=v=>v,fx=v=>v,null0=false,stufen=false,lab=''}={}){
+  const P=reihen.flatMap(r=>r.p);if(!P.length){el.innerHTML='<p class="leise">Noch keine Daten.</p>';return}
+  const W=el.clientWidth||600,l=56,r=16,t=24,b=30;let x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1]),...(null0?[0]:[])),y1=Math.max(...P.map(p=>p[1]),...(null0?[0]:[]));
+  if(x0===x1){x0-=36e5;x1+=36e5}const d=(y1-y0)*.08||.05;y0-=d;y1+=d;const X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>t+(y1-v)/(y1-y0)*(H-t-b),nx=W<500?3:5;
+  el.innerHTML=`<svg height="${H}" role="img" aria-label="${e(lab)}"><text x="0" y="12">${e(lab)}</text>${schritte(y0,y1).map(v=>`<line class="${null0&&v===0?'null':'gitter'}" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${fy(v)}</text>`).join('')}${Array.from({length:nx},(_,i)=>x0+(x1-x0)*i/(nx-1)).map((v,i)=>`<text x="${X(v)}" y="${H-6}" text-anchor="${i?i===nx-1?'end':'middle':'start'}">${e(fx(v))}</text>`).join('')}
+  ${reihen.map(s=>{let g='';s.p.forEach((p,i)=>g+=(i?(stufen?`H${X(p[0])}V${Y(p[1])}`:`L${X(p[0])} ${Y(p[1])}`):`M${X(p[0])} ${Y(p[1])}`));if(stufen&&s.p.length)g+=`H${X(x1)}`;return `<path d="${g}" fill="none" stroke="${s.f}" stroke-width="${s.b||2.5}"/>`+s.p.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${s.p.length>60?6:4}" fill="${s.f}" fill-opacity="${s.p.length>60?0:1}" data-t="${e(`${s.n}: ${fy(p[1])}, ${fx(p[0],1)}`)}"/>`).join('')}).join('')}</svg>`}
+
+/* ---------- Detailansicht ---------- */
+const PR=[['rang','Weltrangliste',0,-1],['elo','Elo',0,1],['elo_belag','Elo auf diesem Belag',0,1],['glicko','Glicko',0,1],['glicko_belag','Glicko auf diesem Belag',0,1],['glicko_rd','Glicko-Unsicherheit',0,-1],['alter','Alter',1,0],
+['form_siege','Form: gewonnene Matches','%',1],['form_aufschlag','Form: Punkte bei eigenem Aufschlag','%',1],['form_return','Form: Punkte beim Return','%',1],['aufschlag','Aufschlagpunkte gewonnen','%',1],['erster_drin','Erster Aufschlag im Feld','%',1],['erster_gewonnen','Punkte nach 1. Aufschlag','%',1],['zweiter_gewonnen','Punkte nach 2. Aufschlag','%',1],['asse','Asse je Aufschlagpunkt','%',1],['doppelfehler','Doppelfehler je Aufschlagpunkt','%',-1],['breakbaelle_abgewehrt','Breakbälle abgewehrt','%',1],['return','Returnpunkte gewonnen','%',1],['breakbaelle_genutzt','Breakbälle genutzt','%',1],['tiebreaks','Tiebreaks gewonnen','%',1],['aufschlag_belag','Aufschlagpunkte auf diesem Belag','%',1],['return_belag','Returnpunkte auf diesem Belag','%',1],
+['tage_pause','Tage seit letztem Match',0,0],['matches_30_tage','Matches in 30 Tagen',0,0],['minuten_7_tage','Minuten in 7 Tagen',0,0],['minuten_14_tage','Minuten in 14 Tagen',0,0],['n_statistik','Statistikbasis (gewichtete Matches)',0,0]];
+let seiteQ=0,ausQ=new Set();
+function detail(m){const d=$('#detail'),pa=m.profil?.a||{},pb=m.profil?.b||{},h=m.historie,P=[['v2.1',m.p21],['v2.0',m.p20],['Markt',m.p_markt],['Ohne Quote',m.p_ohne]];
+  const w=(v,k)=>!da(v)?'<span class="leise">fehlt</span>':k==='%'?pz(v):num(v,k);
+  const T=m.erklaerung?Object.entries(m.erklaerung.themen).filter(([,v])=>Math.abs(v)>=.003).slice(0,9):[],mx=Math.max(.02,...T.map(x=>Math.abs(x[1])));
+  const l10=(n,z)=>`<div class="block"><h3>Letzte zehn Matches: ${e(n)}</h3>${z?.length?`<div class="scroll"><table><thead><tr><th>Woche ab</th><th>Gegner</th><th>Ergebnis</th></tr></thead><tbody>${z.map(x=>`<tr><td>${e(x.woche.replace(/(\d{4})(\d\d)(\d\d).*/,'$3.$2.$1'))}<br><span class="leise">${e(x.turnier)}, ${e(runde(x.runde))}, ${e(BELAG[x.belag]||F)}</span></td><td>${e(x.gegner)}${x.gegner_rang?` <span class="leise">(${x.gegner_rang})</span>`:''}</td><td><span class="${x.sieg?'sieg':'nied'}">${x.sieg?'Sieg':'Niederlage'}</span><br>${e(x.ergebnis||'fehlt')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="leise">Keine Matches in der Datenbank.</p>'}</div>`;
+  const risiko=[...(m.warnungen||[]),...(m.qualitaet?.gruende||[]).filter(g=>!/Pinnacle|Challenger/.test(g))];
+  d.innerHTML=`<div class="dkopf"><h2 id="dtitel">${e(m.a)} – ${e(m.b)}</h2><span>${e(zeit(m.start))} Uhr · ${e(m.turnier)} · ${e(runde(m.runde))} · ${e(belag(m.belag,m.halle))} · Best-of-${e(m.bo)}</span><button class="zu" type="button">Schließen</button></div><div class="dinhalt">
+  <div class="duell"><div class="zeile"><b style="color:var(--s1)">${e(m.a)}</b><b style="color:var(--s2)">${e(m.b)}</b></div>${P.map(([n,p])=>`<div class="pb"><em>${n}</em>${da(p)?`<span>${pz(p)}</span><i><span style="width:${p*100}%"></span></i><span class="r">${pz(1-p)}</span>`:'<span class="leise" style="grid-column:auto/span 3">fehlt</span>'}</div>`).join('')}
+  <p class="leise">${da(m.sd)?`Modellunsicherheit ${e(m.unsicherheit)}: Die fünf Teilmodelle streuen für ${e(m.a)} etwa zwischen ${pz(m.p21_von)} und ${pz(m.p21_bis)}. Der tatsächliche Fehler kann größer sein.`:'Ein Modellwert v2.1 entsteht erst, sobald eine aktuelle Quote vorliegt.'} ${m.qualitaet?`Datenqualität ${e(m.qualitaet.stufe)} (${m.qualitaet.punkte} von 100 Punkten).`:''} ${m.datenstand?`Matchdaten bis ${e(m.datenstand.split('-').reverse().join('.'))}, Prognose vom ${e(zeit(m.prognose_zeit))} Uhr.`:''}</p></div>
+  ${risiko.length?`<div class="block"><h3>Risikofaktoren</h3><ul>${[...new Set(risiko)].map(x=>`<li>${e(x)}</li>`).join('')}</ul></div>`:''}
+  <div class="block"><h3>Quoten und Value je Buchmacher</h3>${m.quoten.length?`<p class="leise">Beste Quoten: ${e(m.a)} ${m.beste_a?num(m.beste_a.quote)+' ('+e(m.quoten.find(q=>q.id===m.beste_a.buchmacher)?.name)+')':F}, ${e(m.b)} ${m.beste_b?num(m.beste_b.quote)+' ('+e(m.quoten.find(q=>q.id===m.beste_b.buchmacher)?.name)+')':F}. Durchschnitt: ${num(m.mittel_a)} und ${num(m.mittel_b)}.</p><div class="scroll"><table><thead><tr><th>Buchmacher</th><th class="r">Quote ${e(m.a.split(' ').pop())}</th><th class="r">Value</th><th class="r">Quote ${e(m.b.split(' ').pop())}</th><th class="r">Value</th><th class="r">Markt ohne Marge</th><th class="r">Abstand zu Pinnacle</th><th>Zuletzt bestätigt</th></tr></thead><tbody>${m.quoten.map(q=>`<tr><td><b>${e(q.name)}</b>${q.status!=='ok'?`<br><span class="warnz">${q.status==='veraltet'?'veraltet, kein Value':'ungültig, kein Value'}</span>`:q.ausreisser?'<br><span class="warnz">Ausreißer</span>':''}</td><td class="r">${num(q.a)}</td><td class="r">${val(q.ev21[0])}</td><td class="r">${num(q.b)}</td><td class="r">${val(q.ev21[1])}</td><td class="r">${pz(q.p_fair)}</td><td class="r">${q.id==='pinnacle'?F:pz(q.zu_pinnacle[0],1,1)+' / '+pz(q.zu_pinnacle[1],1,1)}</td><td>${e(zeit(q.bestaetigt,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="leise">Für diese Begegnung liegt noch keine Quote vor.</p>'}</div>
+  <div class="block"><h3>Quotenverlauf</h3><div class="chips"><button class="chip" type="button" data-s="0">${e(m.a)}</button><button class="chip" type="button" data-s="1">${e(m.b)}</button></div><div id="qv"></div><div class="legende" id="ql"></div></div>
+  <div class="block"><h3>Warum weicht das Modell vom Markt ab?</h3>${T.length?`<p>${Math.abs(m.erklaerung.summe)<.03?'Das Modell liegt hier praktisch auf Marktniveau.':`Unter dem Strich sieht das Modell ${e(m.erklaerung.summe>0?m.a:m.b)} stärker als der Markt.`} Die Balken zeigen, welche Themen in welche Richtung schieben.</p><div class="erk">${T.map(([n,v])=>`<span>${e(n)}</span><div class="b"><span class="${v>0?'fa':'fb'}" style="${v>0?'right':'left'}:50%;width:${Math.abs(v)/mx*50}%"></span></div><span class="r">${num(Math.abs(v)*25,1)} Pp.</span>`).join('')}</div><p class="leise">Nach links zugunsten von ${e(m.a)}, nach rechts zugunsten von ${e(m.b)}. Werte in Prozentpunkten bei einem ausgeglichenen Match. Sie erklären das Modell, sie beweisen keine Ursache.</p>`:'<p class="leise">Für diese Begegnung liegt noch keine Erklärung vor.</p>'}</div>
+  <div class="block"><h3>Spielervergleich</h3>${m.profil?`<table class="vgl"><thead><tr><th class="r">${e(m.a)}</th><th></th><th>${e(m.b)}</th></tr></thead><tbody>${PR.map(([k,n,x,g])=>{const a=pa[k],b=pb[k],v=g&&da(a)&&da(b)&&a!==b?(a-b)*g:0;return `<tr><td class="${v>0?'besser':''}">${w(a,x)}</td><td>${n}</td><td class="${v<0?'besser':''}">${w(b,x)}</td></tr>`}).join('')}</tbody></table><p class="leise">Fett: der bessere Wert. Neuere Matches zählen stärker.</p>`:'<p class="leise">Noch keine Prognose, deshalb fehlen die Werte.</p>'}</div>
+  <div class="block"><h3>Direkte Duelle</h3>${h?(h.duelle.matches.length?`<p>${e(m.a)} ${h.duelle.siege_a}, ${e(m.b)} ${h.duelle.siege_b} Siege.</p><ul>${h.duelle.matches.map(x=>`<li>${e(x.woche.slice(0,4))}, ${e(x.turnier)}, ${e(runde(x.runde))} (${e(BELAG[x.belag]||F)}): Sieg ${e(x.sieg?m.a:m.b)}, ${e(x.ergebnis||'Ergebnis fehlt')} <span class="leise">aus Sicht des Siegers</span></li>`).join('')}</ul>`:'<p class="leise">Kein Duell seit 2005 in der Datenbank.</p>'):'<p class="leise">Noch nicht geladen.</p>'}</div>
+  <div class="zwei">${l10(m.a,h?.letzte_a)}${l10(m.b,h?.letzte_b)}</div></div>`;
+  d.querySelector('.zu').onclick=()=>d.close();d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{seiteQ=+b.dataset.s;qverlauf(m)});if(!d.open)d.showModal();d.scrollTop=0;ausQ=new Set();qverlauf(m)}
+$('#detail').addEventListener('close',()=>{if(location.hash.startsWith('#m-'))history.replaceState(null,'','#begegnungen');seite()});
+function qverlauf(m){document.querySelectorAll('#detail [data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===seiteQ));
+  const rang=['pinnacle','bet365','betway','unibet-uk','willhill','marathonbet'],k=Object.keys(m.verlauf||{}).sort((a,b)=>(rang.indexOf(a)+1||99)-(rang.indexOf(b)+1||99)),nm=i=>m.quoten.find(q=>q.id===i)?.name||i;
+  const R=k.map((i,j)=>({i,n:nm(i),f:`var(--s${j%6+1})`,b:i==='pinnacle'?4:2,p:m.verlauf[i].map(x=>[+new Date(x[0]),x[seiteQ+1]])}));
+  linien($('#qv'),R.filter(r=>!ausQ.has(r.i)),{fy:v=>num(v),fx:(v,g)=>zeit(v,g?undefined:{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),stufen:true,lab:'Quote '+(seiteQ?m.b:m.a)});
+  $('#ql').innerHTML=R.map(r=>`<label><input type="checkbox" data-b="${e(r.i)}"${ausQ.has(r.i)?'':' checked'}><u style="background:${r.f}"></u>${e(r.n)}</label>`).join('');
+  $('#ql').onchange=ev=>{const i=ev.target.dataset.b;ev.target.checked?ausQ.delete(i):ausQ.add(i);qverlauf(m)}}
+
+/* ---------- Modellleistung ---------- */
+const ki=r=>r&&da(r[0])?`${pz(r[0],1,1)}<br><span class="leise ganz">${pz(r[1],1,1)} bis ${pz(r[2],1,1)}</span>`:F;let ausS=new Set(['C','E','F']);
+function leistung(){const L=D.leistung,g=L.gruppen[LGR]?.[LMOD],G=g?.guete,GN={hauptfeld:'Hauptfeld',quali:'Qualifikation',challenger:'Challenger'},a=L.ausfaelle[LGR]||{};
+  $('#leistung').innerHTML=`<div class="block"><h2>Prospektiv: vor Matchbeginn gespeicherte Prognosen</h2><p>Gezählt wird ab ${e(new Date(L.beginn).toLocaleDateString('de-DE',{timeZone:'UTC'}))}, mit 1 Einheit je Wette zur Pinnacle-Quote 60 Minuten vor Beginn. Diese Zahlen können nicht nachträglich geändert werden.</p>
+  <div class="chips">${Object.entries(GN).map(([k,n])=>`<button class="chip" type="button" data-g="${k}" aria-pressed="${k===LGR}">${n}</button>`).join('')}<span style="width:12px"></span>${['v2.1','v2.0'].map(k=>`<button class="chip" type="button" data-mo="${k}" aria-pressed="${k===LMOD}">${k}</button>`).join('')}</div></div>
+  <div class="zahlen"><div><b>${num(L.prognosen[1],0)}</b><span>Begegnungen mit gespeicherter Prognose</span></div><div><b>${G?num(G.n,0):0}</b><span>davon ausgewertet (${GN[LGR]})</span></div>${G?`<div><b>${pz(G.treffer)}</b><span>Favorit des Modells gewinnt</span></div><div><b>${num(G.logloss,4)}</b><span>Log Loss (Markt ${num(G.logloss_markt,4)})</span></div><div><b>${num(G.brier,4)}</b><span>Brier Score (Markt ${num(G.brier_markt,4)})</span></div>`:''}</div>
+  ${G?'':'<div class="meldung">Noch gibt es hier keine beendeten Begegnungen mit auswertbarer Quote. Die Tabelle füllt sich ab Januar von selbst.</div>'}
+  <div class="scroll"><table><thead><tr><th>Strategie</th><th class="r">Wetten</th><th class="r">Trefferquote</th><th class="r">Theoretische Rendite</th><th class="r">Tatsächliche Rendite</th><th class="r">Einheiten</th><th class="r">Closing Line Value</th><th class="r">Größter Rückgang</th><th class="r">Längste Verlustserie</th></tr></thead><tbody>${Object.entries(g?.strategien||{}).map(([k,s])=>`<tr><td><b>${k}</b> <span class="leise">${'DEF'.includes(k)?'explorativ':'festgelegt'}</span><br>${e(L.beschreibung[k])}</td><td class="r">${num(s.wetten,0)}</td><td class="r">${pz(s.trefferquote)}</td><td class="r">${pz(s.theoretisch,1,1)}</td><td class="r">${ki(s.rendite)}</td><td class="r">${num(s.einheiten)}</td><td class="r">${ki(s.clv)}</td><td class="r">${num(s.drawdown)}</td><td class="r">${s.wetten?num(s.verlustserie,0):F}</td></tr>`).join('')}</tbody></table></div>
+  <p class="leise">Bereiche: 95-%-Konfidenzintervall. A, B und C sind im Voraus festgelegt. D, E und F sind zusätzliche Auswertungen derselben Begegnungen und beweisen allein nichts. Wetten derselben Strategien überschneiden sich.</p>
+  <div class="zwei"><div class="block"><h3>Gewinn und Verlust in Einheiten</h3><div id="kap"></div><div class="legende" id="kl"></div></div><div class="block"><h3>Kalibrierung</h3><div id="kal"></div><p class="leise">Auf der Linie: Das Modell trifft genau so oft, wie es vorhersagt.</p></div></div>
+  ${Object.keys(a).length?`<details class="filter"><summary>Nicht gewertete Begegnungen</summary><ul style="padding-bottom:14px">${Object.entries(a).map(([k,v])=>`<li>${e(k.replace(/_/g,' '))}: ${e(v)}</li>`).join('')}</ul></details>`:''}
+  <div class="block"><h2>Historisch: im Nachhinein berechnet</h2><p>Diese Ergebnisse stammen aus alten Daten und gehören nicht zur prospektiven Messung oben. Zurückgerechnete Renditen fallen erfahrungsgemäß besser aus als echte.</p><div class="scroll"><table><thead><tr><th>Art</th><th>Zeitraum</th><th>Strategie</th><th class="r">Wetten</th><th class="r">Rendite</th><th>Quote</th></tr></thead><tbody>${L.historisch.map(x=>`<tr><td>${e(x.art)}</td><td>${e(x.zeitraum)}</td><td>${e(x.strategie)}</td><td class="r">${num(x.wetten,0)}</td><td class="r">${ki(x.rendite)}</td><td>${e(x.quote)}</td></tr>`).join('')}</tbody></table></div></div>
+  ${L.value_gruppen.length?`<div class="block"><h3>Was wurde früher aus hohen Values?</h3><p>Historische Rendite nach berechnetem Value, 2010 bis 2026. Über 20 % gab es nur wenige Wetten, und sie verloren zusammen Geld.</p><div id="vg"></div></div>`:''}`;
+  $('#leistung').onclick=ev=>{const t=ev.target.dataset;if(t.g)LGR=t.g;else if(t.mo)LMOD=t.mo;else return;leistung();kurven()}}
+function kurven(){if($('#leistung').hidden||!$('#kap'))return;const g=D.leistung.gruppen[LGR]?.[LMOD],S=Object.entries(g?.strategien||{}).filter(([,s])=>s.wetten),R=S.map(([k,s])=>({i:k,n:'Strategie '+k,f:`var(--s${'ABCDEF'.indexOf(k)+1})`,p:s.verlauf.map((x,i)=>[i+1,x[1]])}));
+  linien($('#kap'),R.filter(r=>!ausS.has(r.i)),{fy:v=>num(v,1),fx:v=>'Wette '+Math.round(v),null0:true,lab:'Einheiten'});
+  $('#kl').innerHTML=R.map(r=>`<label><input type="checkbox" data-b="${r.i}"${ausS.has(r.i)?'':' checked'}><u style="background:${r.f}"></u>${r.n}</label>`).join('');$('#kl').onchange=ev=>{const i=ev.target.dataset.b;ev.target.checked?ausS.delete(i):ausS.add(i);kurven()};
+  const K=g?.guete?.kalibrierung||[],el=$('#kal');if(!K.length)el.innerHTML='<p class="leise">Noch keine Daten.</p>';else{const W=el.clientWidth,H=260,X=v=>50+v*(W-66),Y=v=>24+(1-v)*(H-56),m=Math.max(...K.map(k=>k.n));el.innerHTML=`<svg height="${H}" role="img" aria-label="Kalibrierung"><text x="0" y="12">Tatsächlich gewonnen</text>${[0,.25,.5,.75,1].map(v=>`<line class="gitter" x1="50" x2="${W-16}" y1="${Y(v)}" y2="${Y(v)}"/><text x="42" y="${Y(v)+4}" text-anchor="end">${pz(v,0)}</text><text x="${X(v)}" y="${H-10}" text-anchor="${v===1?'end':'middle'}">${pz(v,0)}</text>`).join('')}<line class="null" x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}"/>${K.map(k=>`<circle cx="${X(k.p)}" cy="${Y(k.y)}" r="${5+9*Math.sqrt(k.n/m)}" fill="var(--s1)" fill-opacity=".75" data-t="Vorhergesagt ${pz(k.p)}, eingetroffen ${pz(k.y)}, ${k.n} Matches"/>`).join('')}</svg>`}
+  const v=$('#vg');if(v){const G=D.leistung.value_gruppen,W=v.clientWidth,z=34,l=78,r=W<500?72:150,X=x=>l+(Math.max(-.7,Math.min(.45,x))+.7)/1.15*(W-l-r);v.innerHTML=`<svg height="${G.length*z+8}" role="img" aria-label="Historische Rendite nach Value-Gruppe"><line class="null" x1="${X(0)}" x2="${X(0)}" y1="0" y2="${G.length*z}"/>${G.map((g,i)=>{const y=i*z+17,[m,a,b]=g.rendite;return `<text x="0" y="${y+4}">${e(g.gruppe)}</text><line x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}" stroke="var(--leise)" stroke-width="2"/><circle cx="${X(m)}" cy="${y}" r="7" fill="${m>0?'var(--s3)':'var(--schlecht)'}" data-t="${e(`Value ${g.gruppe}: Rendite ${pz(m,1,1)}, 95 % zwischen ${pz(a,1,1)} und ${pz(b,1,1)}, ${g.wetten} Wetten`)}"/><text x="${W}" y="${y+4}" text-anchor="end">${pz(m,1,1)}${W<500?'':`, ${num(g.wetten,0)} Wetten`}</text>`}).join('')}</svg>`}}
+
+/* ---------- Betrieb ---------- */
+function betrieb(){const B=D.betrieb,l=B.laeufe[0]||{};$('#betrieb').innerHTML=`<h2>Betrieb der Datenpipeline</h2><div class="zahlen"><div><b>${num(l.kontingent,0)}</b><span>API-Anfragen übrig in diesem Monat</span></div><div><b>${num(l.minuten_monat,0)}</b><span>GitHub-Minuten in diesem Monat (Grenze 2.000)</span></div><div><b>${num(B.abrufe_24h,0)}</b><span>Datenabrufe in 24 Stunden</span></div><div><b>${num(B.fehler_24h,0)}</b><span>davon fehlgeschlagen</span></div></div>
+  <ul><li>Ansetzungen zuletzt abgerufen: ${e(zeit(B.ansetzungen_stand))} Uhr</li><li>Ergebnisse zuletzt abgerufen: ${e(zeit(B.ergebnisse_stand))} Uhr</li>${B.fehler.map(x=>`<li>Fehler beim Abruf „${e(x.abruf)}“: ${x.anzahl} Mal, zuletzt ${e(zeit(x.zuletzt))} Uhr</li>`).join('')}</ul>
+  <div class="block"><h3>Letzte Läufe</h3>${B.laeufe.length?`<div class="scroll"><table><thead><tr><th>Zeit</th><th>Art</th><th>Ergebnis</th><th class="r">Dauer</th></tr></thead><tbody>${B.laeufe.map(x=>`<tr><td>${e(zeit(x.zeit))}</td><td>${e(x.art)}</td><td>${x.fehler?.length?`<span class="nied">Fehler: ${e(x.fehler.join(', '))}</span>`:'<span class="sieg">erfolgreich</span>'}</td><td class="r">${da(x.sekunden)?num(x.sekunden,0)+' s':F}</td></tr>`).join('')}</tbody></table></div>`:'<p class="leise">Noch keine Läufe aufgezeichnet.</p>'}</div>
+  ${lager.get('zugang')?'<div><button class="haupt" type="button" id="ab">Zugang aus diesem Browser löschen</button></div>':''}`;const a=$('#ab');if(a)a.onclick=()=>{lager.set('zugang',null);D=null;location.reload()}}
+
+let bt;const ro=new ResizeObserver(()=>{clearTimeout(bt);bt=setTimeout(()=>{if(D){streu();kurven()}},150)});ro.observe(document.body);
+setInterval(()=>{if(D&&!document.hidden&&!$('#detail').open&&!document.getElementById('daten'))lade()},9e5);
+lade();
+}
+</script>
+</body>
+</html>
