@@ -2,11 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IG3/2NdZL+0JMfWJ9PLohE7KeqmgLHXvv5MonzdOG58='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Tennis-Prognosen</title>
 <meta name="claude:search" content="Deutschsprachiges Dashboard für ATP-Tennisprognosen: Tabelle anstehender Begegnungen mit Modellwahrscheinlichkeit, Buchmacherquoten und Value, frei einstellbare Filter, Detailansicht je Begegnung und Erfolgskontrolle der Strategien. Ähnlich einem Sportanalyse- oder Quotenvergleichsportal.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c1620);--flaeche:light-dark(#f1f5f9,#142331);--ink:light-dark(#0d1b2a,#e9f0f6);--leise:light-dark(#4a5d70,#a3b5c5);
 --linie:light-dark(#d5dee7,#283b4c);--platz:light-dark(#0b57a4,#0a4583);--link:light-dark(#0b57a4,#7dbbf5);--ball:#dcf247;--gut:light-dark(#0a7a45,#4fd694);--gutf:light-dark(#dcf5e7,#12402b);
@@ -14,7 +15,7 @@
 --s1:light-dark(#0b57a4,#7dbbf5);--s2:light-dark(#c2410c,#ff9a5c);--s3:light-dark(#0a7a45,#4fd694);--s4:light-dark(#8e24aa,#dd8cf0);--s5:light-dark(#8a6d00,#e5c640);--s6:light-dark(#475569,#a9b8c8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.15;margin:0}h2{font-size:24px;font-weight:700}h3{font-size:18px;font-weight:700}p{margin:0;max-width:75ch}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 .innen{max-width:1320px;margin:auto;padding-inline:20px}
@@ -42,7 +43,7 @@ td{border-bottom:1px solid var(--linie);padding:9px 10px;vertical-align:top}.r{t
 .val{display:inline-block;border-radius:6px;padding:2px 8px;font-weight:700;white-space:nowrap}.v1{background:var(--gutf);color:var(--gut)}.v2{background:var(--gut);color:var(--bg)}.v3{background:var(--ball);color:#1b2600}.v0{color:var(--leise);font-weight:500;padding-inline:0}
 .st{white-space:nowrap}.st::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--gut)}.st.m::before{background:var(--s5)}.st.s::before{background:var(--schlecht)}
 .warnz{color:var(--warn);font-size:13px;font-weight:600}
-svg{display:block;width:100%;overflow:visible}svg text{fill:var(--leise);font:13px Figtree,system-ui,sans-serif}.gitter{stroke:var(--linie)}.null{stroke:var(--leise)}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--leise);font:13px system-ui,sans-serif}.gitter{stroke:var(--linie)}.null{stroke:var(--leise)}
 .zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}.block{display:grid;gap:10px;align-content:start}
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(1100px,100%);max-width:none;height:100dvh;max-height:none;margin:0 0 0 auto}dialog::backdrop{background:#04101ccc}
 .dkopf{background:var(--platz);color:#fff;padding:18px 20px;position:sticky;top:0;z-index:3;display:grid;gap:4px}.dkopf h2{font-size:26px;padding-right:110px}
@@ -121,7 +122,7 @@ async function lade(){
     else{$('#stand').textContent='Laden fehlgeschlagen';$('#meldungen').innerHTML=`<div class="meldung rot">Die Daten konnten nicht geladen werden (${e(x.message)}). ${D?'Angezeigt wird der letzte Stand.':'Prüfe die Internetverbindung und lade neu.'}</div>`}}
   $('#neu').disabled=false}
 $('#neu').onclick=lade;
-$('#zugang').onsubmit=ev=>{ev.preventDefault();lager.set('zugang',{repo:$('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token:$('#token').value.trim()});$('#token').value='';lade()};
+$('#zugang').onsubmit=ev=>{ev.preventDefault();if(!/^[\w.-]+\/[\w.-]+$/.test($('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''))){$('#zfehler').textContent='Bitte das Repository als besitzer/repository eintragen.';return}lager.set('zugang',{repo:$('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token:$('#token').value.trim()});$('#token').value='';lade()};
 
 /* ---------- Rahmen ---------- */
 function zeichne(){
