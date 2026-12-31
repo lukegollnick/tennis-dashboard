@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQL8m1LeW9fVvbfxRoq8FntlVfewWq+zRwELejC1kzQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FJRTeZHeenrsnNK/mY96o2R1AJOFP/qHmEK5LNFyIFA='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Tennis-Prognosen</title>
 <meta name="claude:search" content="Deutschsprachiges Dashboard für ATP-Tennisprognosen: Tabelle anstehender Begegnungen mit Modellwahrscheinlichkeit, Buchmacherquoten und Value, frei einstellbare Filter, Detailansicht je Begegnung und Erfolgskontrolle der Strategien. Ähnlich einem Sportanalyse- oder Quotenvergleichsportal.">
@@ -42,6 +42,8 @@ td{border-bottom:1px solid var(--linie);padding:9px 10px;vertical-align:top}.r{t
 .match{background:none;border:0;padding:0;text-align:left;color:var(--link);font-weight:600}
 .val{display:inline-block;border-radius:6px;padding:2px 8px;font-weight:700;white-space:nowrap}.v1{background:var(--gutf);color:var(--gut)}.v2{background:var(--gut);color:var(--bg)}.v3{background:var(--ball);color:#1b2600}.v0{color:var(--leise);font-weight:500;padding-inline:0}
 .st{white-space:nowrap}.st::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--gut)}.st.m::before{background:var(--s5)}.st.s::before{background:var(--schlecht)}
+.amp{white-space:nowrap;font-weight:600}.amp::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;background:var(--gut)}.amp.gelb::before{background:#e0a100;border-radius:2px}.amp.rot::before{border-radius:0;background:var(--schlecht);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.sl .gruen::before{background:#6ee7a8}.sl .gelb::before{background:#ffd23f}.sl .rot::before{background:#ffb4ab}.sl{color:inherit;display:inline-flex;align-items:center;min-height:32px;margin-left:8px}.gesamt .amp{font-size:18px;margin-right:8px}.pruef{list-style:none;padding:0;display:grid;gap:0}.pruef li{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:10px 0;margin:0;border-top:1px solid var(--linie)}.pruef li div{display:grid;gap:2px}
 .warnz{color:var(--warn);font-size:13px;font-weight:600}
 svg{display:block;width:100%;overflow:visible}svg text{fill:var(--leise);font:13px system-ui,sans-serif}.gitter{stroke:var(--linie)}.null{stroke:var(--leise)}
 .zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}.block{display:grid;gap:10px;align-content:start}
@@ -137,10 +139,27 @@ async function lade(){
 $('#neu').onclick=lade;
 $('#zugang').onsubmit=ev=>{ev.preventDefault();if(!/^[\w.-]+\/[\w.-]+$/.test($('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''))){$('#zfehler').textContent='Bitte das Repository als besitzer/repository eintragen.';return}lager.set('zugang',{repo:$('#repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token:$('#token').value.trim()});$('#token').value='';lade()};
 
+/* ---------- Systemstatus ---------- */
+/* Fällt GitHub ganz aus, kann die Pipeline das nicht selbst melden. Deshalb bewertet der Browser das Alter der Daten jetzt, nicht beim letzten Lauf. */
+const RG={gruen:0,gelb:1,rot:2},STUFE={gruen:['Alles in Ordnung','in Ordnung'],gelb:['Bitte beobachten','beobachten'],rot:['Problem erkannt','Problem']};
+function status(D,jetzt=Date.now()){
+  const S=D.status;if(!S)return null;const h=t=>(jetzt-new Date(t))/36e5,st=h(D.stand);
+  const q=S.quellen.map(x=>({...x,stufe:!x.zuletzt?'gelb':h(x.zuletzt)>x.rot_h?'rot':h(x.zuletzt)>x.gelb_h?'gelb':'gruen'}));
+  const p=S.pruefungen.map(x=>({...x}));
+  if(st>5){const l=p.find(x=>x.name==='GitHub-Läufe'),s=st>12?'rot':'gelb';if(l&&RG[s]>=RG[l.stufe])Object.assign(l,{stufe:s,text:`Seit ${Math.floor(st)} Stunden kein neuer Lauf`,weitere:[]})}
+  return{stufe:[...p,...q].reduce((a,x)=>RG[x.stufe]>RG[a]?x.stufe:a,'gruen'),pruefungen:p,quellen:q}}
+const ampel=(s,t)=>`<span class="amp ${s}">${e(t||STUFE[s][1])}</span>`;
+function statusblock(){const S=status(D);if(!S)return'';
+  const n=S.pruefungen.filter(x=>x.stufe!=='gruen').length;
+  return`<h2>Systemstatus</h2><p class="gesamt">${ampel(S.stufe,STUFE[S.stufe][0])} <span class="leise">${n?`${n} von ${S.pruefungen.length} Prüfungen auffällig`:`${S.pruefungen.length} Prüfungen ohne Befund`}, Stand ${e(zeit(D.stand))} Uhr</span></p>
+  <ul class="pruef">${[...S.pruefungen].sort((a,b)=>RG[b.stufe]-RG[a.stufe]).map(x=>`<li>${ampel(x.stufe)}<div><b>${e(x.name)}</b><span>${e(x.text)}</span>${x.weitere.map(w=>`<span>${e(w)}</span>`).join('')}${x.hinweis?`<span class="leise">${e(x.hinweis)}</span>`:''}</div></li>`).join('')}</ul>
+  <div class="block"><h3>Datenquellen</h3><div class="scroll"><table><thead><tr><th>Quelle</th><th>Status</th><th>Zuletzt erfolgreich geprüft</th><th>Letzte Daten</th></tr></thead><tbody>${S.quellen.map(x=>`<tr><td>${e(x.name)}</td><td>${ampel(x.stufe)}</td><td>${x.zuletzt?e(zeit(x.zuletzt)):'noch nie'}</td><td>${x.daten?e(zeit(x.daten)):F}</td></tr>`).join('')}</tbody></table></div>
+  <p class="leise">Liegen die letzten Daten weiter zurück als die Prüfung, war kein neuer Abruf nötig oder der Anbieter hatte nichts Neues. Das ist kein Fehler.</p></div>`}
+
 /* ---------- Rahmen ---------- */
 function zeichne(){
   $('#einrichten').hidden=true;const std=(Date.now()-new Date(D.stand))/36e5;
-  $('#stand').innerHTML=`Datenstand <b>${e(zeit(D.stand))} Uhr</b> (${e(alter(D.stand))})`;
+  $('#stand').innerHTML=`Datenstand <b>${e(zeit(D.stand))} Uhr</b> (${e(alter(D.stand))})`+(S=>S?` <a class="sl" href="#betrieb">${ampel(S.stufe,'System: '+STUFE[S.stufe][0])}</a>`:'')(status(D));
   const m=[];if(D.hinweis)m.push(['',D.hinweis]);if(std>5)m.push(['rot','Die Daten sind älter als 5 Stunden. Die angezeigten Quoten können überholt sein; der automatische Lauf ist möglicherweise ausgefallen.']);
   const lf=D.betrieb.laeufe[0];if(lf&&lf.fehler&&lf.fehler.length)m.push(['rot','Im letzten Lauf sind Schritte fehlgeschlagen: '+lf.fehler.join(', ')+'.']);
   $('#meldungen').innerHTML=m.map(([k,t])=>`<div class="meldung ${k}">${e(t)}</div>`).join('');
@@ -425,7 +444,7 @@ function kurven(){if($('#leistung').hidden||!$('#kap'))return;const g=D.leistung
   const v=$('#vg');if(v){const G=D.leistung.value_gruppen,W=v.clientWidth,z=34,l=78,r=W<500?72:150,X=x=>l+(Math.max(-.7,Math.min(.45,x))+.7)/1.15*(W-l-r);v.innerHTML=`<svg height="${G.length*z+8}" role="img" aria-label="Historische Rendite nach Value-Gruppe"><line class="null" x1="${X(0)}" x2="${X(0)}" y1="0" y2="${G.length*z}"/>${G.map((g,i)=>{const y=i*z+17,[m,a,b]=g.rendite;return `<text x="0" y="${y+4}">${e(g.gruppe)}</text><line x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}" stroke="var(--leise)" stroke-width="2"/><circle cx="${X(m)}" cy="${y}" r="7" fill="${m>0?'var(--s3)':'var(--schlecht)'}" data-t="${e(`Value ${g.gruppe}: Rendite ${pz(m,1,1)}, 95 % zwischen ${pz(a,1,1)} und ${pz(b,1,1)}, ${g.wetten} Wetten`)}"/><text x="${W}" y="${y+4}" text-anchor="end">${pz(m,1,1)}${W<500?'':`, ${num(g.wetten,0)} Wetten`}</text>`}).join('')}</svg>`}}
 
 /* ---------- Betrieb ---------- */
-function betrieb(){const B=D.betrieb,l=B.laeufe[0]||{};$('#betrieb').innerHTML=`<h2>Betrieb der Datenpipeline</h2><div class="zahlen"><div><b>${num(l.kontingent,0)}</b><span>API-Anfragen übrig in diesem Monat</span></div><div><b>${num(l.minuten_monat,0)}</b><span>GitHub-Minuten in diesem Monat (Grenze 2.000)</span></div><div><b>${num(B.abrufe_24h,0)}</b><span>Datenabrufe in 24 Stunden</span></div><div><b>${num(B.fehler_24h,0)}</b><span>davon fehlgeschlagen</span></div></div>
+function betrieb(){const B=D.betrieb,l=B.laeufe[0]||{};$('#betrieb').innerHTML=statusblock()+`<h2>Betrieb der Datenpipeline</h2><div class="zahlen"><div><b>${num(l.kontingent,0)}</b><span>API-Anfragen übrig in diesem Monat</span></div><div><b>${num(l.minuten_monat,0)}</b><span>GitHub-Minuten in diesem Monat (Grenze 2.000)</span></div><div><b>${num(B.abrufe_24h,0)}</b><span>Datenabrufe in 24 Stunden</span></div><div><b>${num(B.fehler_24h,0)}</b><span>davon fehlgeschlagen</span></div></div>
   <ul><li>Ansetzungen zuletzt abgerufen: ${e(zeit(B.ansetzungen_stand))} Uhr</li><li>Ergebnisse zuletzt abgerufen: ${e(zeit(B.ergebnisse_stand))} Uhr</li>${B.fehler.map(x=>`<li>Fehler beim Abruf „${e(x.abruf)}“: ${x.anzahl} Mal, zuletzt ${e(zeit(x.zuletzt))} Uhr</li>`).join('')}</ul>
   <div class="block"><h3>Letzte Läufe</h3>${B.laeufe.length?`<div class="scroll"><table><thead><tr><th>Zeit</th><th>Art</th><th>Ergebnis</th><th class="r">Dauer</th></tr></thead><tbody>${B.laeufe.map(x=>`<tr><td>${e(zeit(x.zeit))}</td><td>${e(x.art)}</td><td>${x.fehler?.length?`<span class="nied">Fehler: ${e(x.fehler.join(', '))}</span>`:'<span class="sieg">erfolgreich</span>'}</td><td class="r">${da(x.sekunden)?num(x.sekunden,0)+' s':F}</td></tr>`).join('')}</tbody></table></div>`:'<p class="leise">Noch keine Läufe aufgezeichnet.</p>'}</div>
   ${lager.get('zugang')?`<div class="block"><h3>Monatliche Sicherung auf deinem Mac</h3><p>Lade einmal im Monat alle gespeicherten Prognosen, Quoten und Ergebnisse als ZIP-Datei herunter und hebe sie auf. Dafür musst du bei GitHub angemeldet sein. Die Datei ist mehrere hundert MB groß.</p><p><a style="color:var(--link)" rel="noreferrer" target="_blank" href="https://github.com/${e(lager.get('zugang').repo)}/archive/refs/heads/daten.zip">Daten als ZIP herunterladen</a></p></div>`:''}
