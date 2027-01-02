@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QsuetudJB76UXFlU8G6xyspcihoHsjus/kW1DavpVnA='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CeWjXh4d5Xx0BSMrRVQT2TaMNZpCjE84L+bU+WK7gJI='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Tennis-Prognosen</title>
 <meta name="claude:search" content="Deutschsprachiges Dashboard für ATP-Tennisprognosen: Tabelle anstehender Begegnungen mit Modellwahrscheinlichkeit, Buchmacherquoten und Value, frei einstellbare Filter, Detailansicht je Begegnung und Erfolgskontrolle der Strategien. Ähnlich einem Sportanalyse- oder Quotenvergleichsportal.">
@@ -71,6 +71,15 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--platz)}
 .pb em{font-style:normal;font-weight:600}
 @media(prefers-reduced-motion:no-preference){.val,.chip{transition:background .15s}}
 .ganz{white-space:nowrap}
+.leiste{background:var(--flaeche);border-radius:10px;padding:14px 16px;display:grid;gap:12px}.oben{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;align-items:end}
+.leiste label.f,.pop{display:grid;gap:4px;font-size:14px;color:var(--leise);align-content:start}.such{position:relative}.such input{padding-right:48px!important}.such button{position:absolute;right:1px;bottom:1px;width:44px;height:42px;background:none;border:0;font-size:22px;line-height:1;color:var(--leise)}
+#fauf{display:none}#fbox{display:grid;gap:12px}.reihe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.reihe.zwei2{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.pop{position:relative}.pop summary{list-style:none;cursor:pointer;min-height:44px;border:1px solid var(--linie);border-radius:7px;background:var(--bg);color:var(--ink);font-size:16px;padding:9px 30px 9px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}.pop summary::-webkit-details-marker{display:none}.pop summary::after{content:"▾";position:absolute;right:11px}
+.pop .auf{position:absolute;z-index:6;top:calc(100% + 4px);right:0;width:max(100%,360px);background:var(--bg);border:1px solid var(--linie);border-radius:10px;box-shadow:0 10px 30px #0004;padding:12px;display:grid;gap:8px;color:var(--ink);font-size:15px}.liste{max-height:300px;overflow-y:auto}.liste label{display:flex;gap:10px;align-items:center;min-height:44px}.liste label span:nth-child(2){flex:1}.liste .nix{color:var(--leise)}
+.an:is(select,input,summary),.an summary{border-color:var(--link)!important;box-shadow:0 0 0 1px var(--link);font-weight:600}input[aria-invalid=true]{border-color:var(--schlecht)!important}
+.extras{display:grid;grid-template-columns:auto auto 1fr;gap:0 28px;border-top:1px solid var(--linie)}.leiste details.filter{padding:0;border-radius:0}.leiste details.filter summary{padding:10px 0;font-size:15px}.extras details[open]{grid-column:1/-1}.pille{background:var(--platz);color:#fff;border:0;border-radius:99px;min-height:36px;padding:5px 14px;font-size:14px;font-weight:600}.weg{background:none;border:0;color:var(--link);text-decoration:underline;min-height:36px;font-weight:600}
+.stern{background:none;border:0;min-width:36px;min-height:32px;padding:0 4px;margin:-4px 2px -4px -6px;font-size:20px;line-height:1;color:var(--leise)}.stern[aria-pressed=true]{color:light-dark(#b07a00,#ffd23f)}
+@media(max-width:820px){.oben{grid-template-columns:minmax(0,1fr) auto}.oben .such{grid-column:1/-1}#fauf{display:block;border-radius:7px;background:var(--bg)}#fauf[aria-expanded=true]{background:var(--platz);color:#fff}#fbox:not(.offen){display:none}.reihe,.extras{grid-template-columns:minmax(0,1fr)}.pop .auf{position:static;width:100%;box-shadow:none}.stern{min-width:44px;min-height:44px;margin-block:-10px}}
 </style>
 </head>
 <body>
@@ -87,15 +96,27 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--platz)}
 <label>GitHub-Zugangstoken (nur Lesen)<input id="token" type="password" autocomplete="off" required></label><button class="haupt">Verbinden</button><p id="zfehler" class="nied" role="alert"></p></form>
 </section>
 <section id="begegnungen" hidden>
-<div class="block"><div class="chips"><button class="chip de" type="button" id="dem" aria-pressed="false">Deutschland-Modus</button></div><p id="detext" class="leise"></p>
-<details class="filter"><summary>Buchmacher auswählen <span id="wzahl" class="leise"></span></summary><div class="panel" id="wahl"></div></details>
-<details class="filter"><summary>Mindestquote, Abzüge und Benachrichtigung <span id="ezahl" class="leise"></span></summary><div class="panel" id="einst"></div></details></div>
+<div class="leiste">
+<div class="oben"><label class="f such">Spieler suchen<input id="f-such" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Ein oder zwei Namen, z. B. Hanfmann Kym"><button type="button" id="suchx" aria-label="Suche löschen" hidden>×</button></label>
+<label class="f">Sortieren nach<select id="sortw"></select></label><button class="chip" type="button" id="fauf" aria-expanded="false" aria-controls="fbox">Filter</button></div>
+<div id="fbox">
+<div class="reihe"><label class="f">Spielbeginn<select id="f-zeit"><option value="">Alle anstehenden</option><option value="heute">Heute</option><option value="morgen">Morgen</option><option value="3">Nächste 3 Stunden</option><option value="6">Nächste 6 Stunden</option><option value="12">Nächste 12 Stunden</option><option value="24">Nächste 24 Stunden</option><option value="48">Nächste 48 Stunden</option><option value="eigen">Eigener Zeitraum</option></select></label>
+<label class="f">Value<select id="wv"><option value="">Alle Matches</option><option value="0">Positiver Value</option><option value="2">Ab 2 %</option><option value="5">Ab 5 %</option><option value="7,5">Ab 7,5 %</option><option value="10">Ab 10 %</option><option value="15">Ab 15 %</option><option value="20">Ab 20 %</option><option value="eigen">Eigener Bereich</option></select></label>
+<label class="f">Buchmacher<select id="bw"><option value="alle">Alle Buchmacher</option><option value="de">Deutsche Buchmacher</option><option value="winamax">Winamax Deutschland</option><option value="pinnacle">Pinnacle</option><option value="auswahl">Eigene Auswahl</option></select></label>
+<div class="pop">Turnier<details id="tpop"><summary id="tsum"></summary><div class="auf"><input id="tsuch" autocomplete="off" aria-label="Turnier suchen" placeholder="Turnier suchen"><div class="chips"><button class="klein" type="button" data-t-alle="1">Alle auswählen</button><button class="klein" type="button" data-t-alle="0">Alle abwählen</button></div><div class="liste" id="tliste"></div></div></details></div>
+<div class="pop">Kategorie<details id="kpop"><summary id="ksum"></summary><div class="auf"><div class="liste" id="kliste"></div><label class="f">Qualifikation<select id="f-feld"><option value="">Hauptfeld und Qualifikation</option><option value="quali">Nur Qualifikation</option><option value="haupt">Nur Hauptfeld</option></select></label></div></details></div></div>
+<div class="reihe zwei2" id="ezeit" hidden><label class="f">Beginn ab (deutsche Zeit)<input id="f-von" type="datetime-local"></label><label class="f">Beginn bis (deutsche Zeit)<input id="f-bis" type="datetime-local"></label></div>
+<div class="reihe zwei2" id="ewert" hidden><label class="f">Mindest-Value in %<input id="f-min" inputmode="text" placeholder="z. B. 7,5"></label><label class="f">Höchst-Value in %<input id="f-max" inputmode="text" placeholder="unbegrenzt"></label></div>
+<div class="chips"><button class="chip" type="button" data-an="fav">★ Meine Favoriten <span id="favz"></span></button><button class="chip" type="button" data-an="mitq">Nur mit Quote</button><button class="chip" type="button" data-an="netto">Value nach Steuer</button><button class="chip de" type="button" id="dem" aria-pressed="false">Deutschland-Modus</button></div>
+<p class="leise" id="nettot" hidden>Für deutsche Anbieter wird die Steuer wie in der Auswertung abgezogen: Winamax 0 %, übrige 5,3 %. Bei internationalen Buchmachern ist kein Abzug hinterlegt, ihr Value bleibt unverändert.</p>
+<p id="detext" class="leise"></p>
+<div class="extras"><details class="filter" id="wdet"><summary>Buchmacher einzeln auswählen <span id="wzahl" class="leise"></span></summary><div class="panel" id="wahl"></div></details>
+<details class="filter" id="fdet"><summary>Weitere Filter <span id="faktiv" class="leise"></span></summary><div class="panel"><p class="leise" id="mtext">Berechnungsmethode: Referenz des Modells / bewertete Quote</p><div class="chips" id="methoden" role="group" aria-labelledby="mtext"></div><div class="felder" id="felder"></div></div></details>
+<details class="filter"><summary>Mindestquote, Abzüge und Benachrichtigung <span id="ezahl" class="leise"></span></summary><div class="panel" id="einst"></div></details></div></div>
+<div class="chips" id="aktiv" hidden></div></div>
 <div id="treffer" role="status"></div>
 <div class="zahlen" id="kenn"></div>
-<div class="chips" id="vorgaben" role="group" aria-label="Schnellfilter"></div>
-<div class="block"><p class="leise" id="mtext">Berechnungsmethode: Referenz des Modells / bewertete Quote</p><div class="chips" id="methoden" role="group" aria-labelledby="mtext"></div></div>
-<details class="filter" id="fdet"><summary>Alle Filter <span id="faktiv" class="leise"></span></summary><div class="felder" id="felder"></div></details>
-<div class="block"><div class="zeile"><h2 id="anzahl"></h2><span class="leise" id="erl"></span></div>
+<div class="block"><div class="zeile"><h2 id="anzahl" role="status"></h2><span class="leise" id="erl"></span></div>
 <div id="streu"></div><table id="tab"><thead></thead><tbody></tbody></table><p id="leer" class="leise"></p></div>
 <div class="block" id="ohnetermin"></div>
 <p class="leise">Value = Modellwahrscheinlichkeit × Quote − 1. Simulierte Auswertung, keine Wettempfehlung. Bei Aufgabe eines Spielers rechnen Buchmacher unterschiedlich ab; diese Regeln liefert die Datenquelle nicht.</p>
@@ -116,11 +137,14 @@ const alter=s=>{const m=(Date.now()-new Date(s))/6e4;return m<1?'gerade eben':m<
 const lager={get(k){try{return JSON.parse(localStorage.getItem('tp-'+k))}catch{return null}},set(k,v){try{v===null?localStorage.removeItem('tp-'+k):localStorage.setItem('tp-'+k,JSON.stringify(v))}catch{}}};
 const RUNDEN={Q1:'Quali 1',Q2:'Quali 2',Q3:'Quali 3',R128:'1. Runde (128)',R64:'Runde der 64',R32:'Runde der 32',R16:'Achtelfinale',QF:'Viertelfinale',SF:'Halbfinale',F:'Finale',RR:'Gruppenphase',BR:'Platz 3'},BELAG={Hard:'Hartplatz',Clay:'Sand',Grass:'Rasen',Carpet:'Teppich'};
 const runde=r=>RUNDEN[r]||r||F,belag=(b,h)=>(BELAG[b]||'unbekannt')+(h===1?' (Halle)':'');
-let D=null,sort=['start',1],LGR='hauptfeld',LMOD='v2.1';
+let D=null,LGR='hauptfeld',LMOD='v2.1';
 const METH=[['','Hauptwert: Pinnacle, sonst Ersatz','Hauptwert'],['1','1. Pinnacle als Referenz, Quote von Pinnacle','1. Pinnacle / Pinnacle'],['2','2. Pinnacle als Referenz, Quote anderer Buchmacher','2. Pinnacle / andere'],['3','3. Nur Marathonbet als Referenz','3. Marathonbet'],['4','4. Marktmedian ohne Pinnacle','4. Markt ohne Pinnacle'],['alle','5. Alle Berechnungsmethoden','5. Alle Methoden']],MREF={1:'pinnacle',2:'pinnacle',3:'marathonbet',4:'markt'};
-const LEER={methode:'',min:'',max:'',buch:'beste',qmin:'',qmax:'',turnier:'',kat:'',feld:'',belag:'',runde:'',std:'',modell:'21',uns:'',qual:'',rolle:'',such:''};
-let f={...LEER,...(lager.get('filter')||{})};
-const VOR=[['Alle Begegnungen',{}],['Value über 2 %',{min:'2'}],['Value über 5 %',{min:'5'}],['Value über 10 %, ohne Obergrenze',{min:'10'}],['Value über 20 %',{min:'20'}],['Nächste 24 Stunden',{std:'24'}],['Nur Qualifikation',{feld:'quali'}]];
+const LEER={methode:'',min:'',max:'',buch:'beste',qmin:'',qmax:'',turniere:null,kats:[],feld:'',belag:'',runde:'',zeit:'',von:'',bis:'',modell:'21',uns:'',qual:'',rolle:'',such:'',fav:'',mitq:'',netto:''};
+/* gespeicherte Filter übernehmen, auch aus der früheren Version; unbekannte oder beschädigte Werte entfallen */
+function altfilter(x){const o={...LEER};if(!x||typeof x!=='object')return o;for(const k in LEER)if(typeof LEER[k]==='string'&&typeof x[k]==='string')o[k]=x[k];
+  const l=v=>Array.isArray(v)?v.filter(y=>typeof y==='string'):null;o.turniere=l(x.turniere);o.kats=l(x.kats)||[];if(x.turnier&&!o.turniere)o.turniere=[x.turnier,x.turnier+QK];if(x.std&&!o.zeit)o.zeit=String(x.std);return o}
+const QK='|Q';let f=altfilter(lager.get('filter')),sort=(x=>Array.isArray(x)&&typeof x[0]==='string'&&Math.abs(x[1])===1?x:['start',1])(lager.get('sort')),fav=(x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{})(lager.get('fav')),wertEigen=false,buchEigen=false;
+const SORT=[['ev',-1,'Value, höchster zuerst'],['ev',1,'Value, niedrigster zuerst'],['start',1,'Startzeit, früheste zuerst'],['start',-1,'Startzeit, späteste zuerst'],['turnier',1,'Turnier A–Z'],['turnier',-1,'Turnier Z–A'],['quote',-1,'Quote, höchste zuerst'],['quote',1,'Quote, niedrigste zuerst']];
 
 /* ---------- Laden ---------- */
 async function hole(){
@@ -163,7 +187,7 @@ function zeichne(){
   const m=[];if(D.hinweis)m.push(['',D.hinweis]);if(std>5)m.push(['rot','Die Daten sind älter als 5 Stunden. Die angezeigten Quoten können überholt sein; der automatische Lauf ist möglicherweise ausgefallen.']);
   const lf=D.betrieb.laeufe[0];if(lf&&lf.fehler&&lf.fehler.length)m.push(['rot','Im letzten Lauf sind Schritte fehlgeschlagen: '+lf.fehler.join(', ')+'.']);
   $('#meldungen').innerHTML=m.map(([k,t])=>`<div class="meldung ${k}">${e(t)}</div>`).join('');
-  altbestand();let weg=0;for(const k in eigen)if(!eigen[k]?.q||new Date(eigen[k].start)<=Date.now()){delete eigen[k];weg=1}if(weg)lager.set('eigen',eigen);
+  altbestand();let fw=0;for(const k in fav){const m=D.begegnungen.find(x=>x.id===k);if(m&&m.start!==fav[k]){fav[k]=m.start;fw=1}else if(!m&&!(Date.now()-new Date(fav[k])<14*864e5)){delete fav[k];fw=1}}if(fw)lager.set('fav',fav);let weg=0;for(const k in eigen)if(!eigen[k]?.q||new Date(eigen[k].start)<=Date.now()){delete eigen[k];weg=1}if(weg)lager.set('eigen',eigen);
   angebote();filterfelder();tabelle();melde();leistung();betrieb();seite()}
 function seite(){if(!D)return;const h=location.hash.slice(1),t=['protokoll','leistung','betrieb'].includes(h)?h:'begegnungen';
   for(const i of['begegnungen','protokoll','leistung','betrieb'])$('#'+i).hidden=i!==t;
@@ -202,7 +226,9 @@ const deutschq=m=>(m.deutsch||[]).map(q=>({...q,de:true})),zusatzq=m=>[...deutsc
 const dstatus=q=>q.eigen?(lizenz(q.name)?'ja':'nein'):DEUTSCH[q.id]?(DEUTSCH[q.id].quote?'ja':'offen'):'nein';
 const darf=q=>{if(wahl&&!wahl.includes(q.eigen?'eigen':q.id))return false;const s=dstatus(q);return !de.an||s==='ja'||s==='offen'&&de.offen};
 const DTEXT={ja:'deutsches Angebot',offen:'deutsche Erlaubnis, deutsche Quote nicht bestätigt',nein:'keine deutsche Erlaubnis gefunden'};
-const wert=(q,s)=>{const x=s?q.b:q.a;return da(x)?(q.eigen?netto(x,q.modus,q.satz):x):0};
+/* gleiche Sätze wie in der Pipeline (deutsche_quoten.py); nur wenn „Value nach Steuer“ an ist */
+const STEUER=.053,STEUERJE={winamax_de:0},nsteuer=q=>f.netto&&q.de?1-(STEUERJE[q.id]??STEUER):1;
+const wert=(q,s)=>{const x=s?q.b:q.a;return da(x)?(q.eigen?netto(x,q.modus,q.satz):x*nsteuer(q)):0};
 function buecher(){const B=new Map([['pinnacle','Pinnacle'],['bet365','Bet365'],['betway','Betway'],['unibet-uk','Unibet'],['willhill','William Hill'],['marathonbet','Marathonbet'],...Object.entries(DNAME)]);D.begegnungen.forEach(m=>m.quoten.forEach(q=>B.set(q.id,q.name)));return B}
 function neuAngebot(){angebote();filterfelder();tabelle()}
 function angebote(){const B=[...buecher()].sort((x,y)=>x[1].localeCompare(y[1])),alle=[...B.map(b=>b[0]),'eigen'],an=i=>!wahl||wahl.includes(i),jetzt=new Set(D.begegnungen.flatMap(m=>[...frischq(m),...deutschq(m)].map(q=>q.id)));
@@ -213,7 +239,7 @@ function angebote(){const B=[...buecher()].sort((x,y)=>x[1].localeCompare(y[1]))
   +gr('Eigene Eingaben',[['eigen','Von mir eingetragene Quoten']])+gr('Deutsches Angebot',B.filter(b=>DEUTSCH[b[0]]?.quote))+gr('Deutsche Erlaubnis, deutsche Quote nicht bestätigt',B.filter(b=>DEUTSCH[b[0]]&&!DEUTSCH[b[0]].quote))+gr('Keine deutsche Erlaubnis gefunden',B.filter(b=>!DEUTSCH[b[0]]))
   +`<p class="leise">Abgleich mit der Whitelist der Glücksspielbehörde GGL, Stand ${GGL.stand}. Sie kann sich ändern.${de.an?' Im Deutschland-Modus bleiben Anbieter ohne deutsche Erlaubnis ausgeblendet, auch wenn sie hier angehakt sind.':''}</p>`;
   $('#wzahl').textContent=wahl?`(${alle.filter(an).length} von ${alle.length})`:'(alle)';
-  $('#dem').onclick=()=>{de.an=!de.an;lager.set('de',de);neuAngebot()};const of=$('#offen');if(of)of.onchange=()=>{de.offen=of.checked;lager.set('de',de);neuAngebot()};
+  $('#dem').onclick=()=>{de.an=!de.an;buchEigen=false;lager.set('de',de);neuAngebot()};const of=$('#offen');if(of)of.onchange=()=>{de.offen=of.checked;lager.set('de',de);neuAngebot()};
   $('#wahl').onchange=ev=>{const i=ev.target.dataset.w;if(!i)return;const x=new Set(wahl||alle);ev.target.checked?x.add(i):x.delete(i);wahl=alle.every(k=>x.has(k))?null:[...x];lager.set('buecher',wahl);$('#wzahl').textContent=wahl?`(${alle.filter(k=>x.has(k)).length} von ${alle.length})`:'(alle)';filterfelder();tabelle()};
   $('#wahl').onclick=ev=>{const a=ev.target.dataset.alle;if(a===undefined)return;wahl=a==='1'?null:[];lager.set('buecher',wahl);neuAngebot()};
   if(!$('#einst').innerHTML){$('#einst').innerHTML=`<div class="eingabe"><label>Gewünschter Mindest-Value in %<input id="e-ziel" inputmode="decimal" value="${e(ein.ziel)}"></label><label>Abzug (Steuer oder Gebühr)<select id="e-modus">${MODI.map(([k,n])=>`<option value="${k}"${k===ein.modus?' selected':''}>${n}</option>`).join('')}</select></label><label>Höhe des Abzugs in %<input id="e-satz" inputmode="decimal" value="${e(ein.satz)}"></label></div>
@@ -287,6 +313,23 @@ function protokoll(msg=''){const J=jlies(),S=jstand(J),g=lager.get('gesichert'),
 function altbestand(){let n=0;for(const k in eigen){const m=D.begegnungen.find(x=>x.id===k);if(!m)continue;for(const x of eigen[k].q||[])if(!x.jid){const s=eintrag(m,x);for(const y of['p21','p20','p_ohne','p_markt','referenz','referenz_zeit','pin_a','pin_b','pin_zeit','prognose_zeit','daten_stand'])s[y]=null;for(const y of['v21','v21n','v20','v20n'])s[y]=[null,null];const l=anhang([{...s,zeit:x.zeit}]);if(l){x.jid=l[0].id;n++}}}if(n)lager.set('eigen',eigen)}
 
 /* ---------- Zeilen und Filter ---------- */
+/* Suche: ohne Groß-/Kleinschreibung und Akzente; Umlaute auch als ae, oe, ue */
+const glatt=x=>String(x||'').toLowerCase().replace(/ß/g,'ss').replace(/ø/g,'o').replace(/đ/g,'d').replace(/ł/g,'l').replace(/æ/g,'ae').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’`.]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const umlaut=x=>glatt(String(x||'').toLowerCase().normalize('NFC').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue'));
+const findet=(such,a,b,t)=>{const n=[a,b].map(x=>glatt(x)+' '+umlaut(x)),tu=' '+glatt(t),w=such.trim().split(/\s+/).flatMap(x=>{const g=glatt(x).split(' '),u=umlaut(x).split(' ');return g.map((y,i)=>[y,u[i]??y])}).filter(([y])=>y&&y!=='vs'&&y!=='gegen');
+  return w.every(v=>v.some(y=>n.some(z=>z.includes(y))||tu.includes(' '+y)))};
+/* Zeitfenster in deutscher Ortszeit; Vergleich als Text JJJJ-MM-TTThh:mm, deshalb richtig bei Sommer- und Winterzeit */
+const ortszeit=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`};
+const folgetag=d=>new Date(Date.parse(d+'T00:00:00Z')+864e5).toISOString().slice(0,10);
+function imzeitraum(start,f,jetzt){if(!f.zeit)return true;const o=ortszeit(start),h=ortszeit(jetzt).slice(0,10);if(f.zeit==='heute')return o.slice(0,10)===h;if(f.zeit==='morgen')return o.slice(0,10)===folgetag(h);
+  if(f.zeit==='eigen')return(!f.von||o>=f.von)&&(!f.bis||o<=f.bis);return new Date(start)-jetzt<=Number(f.zeit)*36e5}
+const grenze=x=>{const t=String(x??'').trim().replace(',','.').replace('−','-').replace(/\s*%$/,'');return /^-?\d+(\.\d+)?$/.test(t)?Number(t):null};
+const reicht=(ev,x)=>da(ev)&&(x===0?ev>0:ev*100>=x-1e-9);
+/* „250“ und „500“ liefert die Datenquelle nicht getrennt. Mannschaftswettbewerbe stehen dort als ATP-Turnier und sind nur am Namen erkennbar. */
+const KATS=['Grand Slam','Masters 1000','ATP 250 und 500','Challenger','Mannschaftswettbewerbe'];
+const katvon=m=>m.ebene==='D'||/\b(united|davis|atp|laver) cup\b/i.test(m.turnier||'')?KATS[4]:{G:KATS[0],M:KATS[1],A:KATS[2],C:KATS[3]}[m.ebene]||m.kategorie||'Sonstige';
+const tkey=m=>(m.turnier||'')+(m.quali?QK:''),tname=k=>k.endsWith(QK)?k.slice(0,-2)+' – Qualifikation':k||'ohne Turniernamen';
+const kommend=()=>D.begegnungen.filter(m=>new Date(m.start)>Date.now());
 const ek=()=>f.modell==='20'?'ev20':'ev21',pk=()=>f.modell==='20'?'p20':'p21';
 function zeilen(){const out=[],jetzt=Date.now();
   for(const m of D.begegnungen){if(new Date(m.start)<=jetzt)continue;
@@ -299,51 +342,94 @@ function zeilen(){const out=[],jetzt=Date.now();
       if(!qs.length)qs=[null];
       for(const q of qs)out.push({m,s,q,sp:s?m.b:m.a,p,po,quote:q?o(q):null,ev:q&&da(ew(q))?ew(q):null,me,ref,rp:rk==='pinnacle',fair:p?1/p:null,mq:p&&frei?mindest(p,zielw(),ein.modus,ein.satz):null,start:m.start,turnier:m.turnier||'',runde:m.runde||'',match:m.a,buch:q?q.name:'',sd:m.sd,qp:m.qualitaet?m.qualitaet.punkte:null,akt:q?q.bestaetigt:m.prognose_zeit||''})}}
   return out}
-function passt(z){const m=z.m,n=k=>f[k]===''?null:Number(String(f[k]).replace(',','.')),x=n('min'),y=n('max');
-  if(x!==null&&!(da(z.ev)&&z.ev*100>x))return false;if(y!==null&&!(da(z.ev)&&z.ev*100<=y))return false;
-  if(n('qmin')!==null&&!(z.quote>=n('qmin')))return false;if(n('qmax')!==null&&!(da(z.quote)&&z.quote<=n('qmax')))return false;
-  if(!['beste','alle'].includes(f.buch)&&!z.q)return false;
-  if(f.turnier&&m.turnier!==f.turnier||f.kat&&m.kategorie!==f.kat||f.belag&&m.belag!==f.belag||f.runde&&m.runde!==f.runde)return false;
-  if(f.feld&&(f.feld==='quali')!==m.quali)return false;
-  if(f.std&&new Date(m.start)-Date.now()>f.std*36e5)return false;
+function passt(z){const m=z.m,x=grenze(f.min),y=grenze(f.max),a=zahl(f.qmin),b=zahl(f.qmax);
+  if(x!==null&&!reicht(z.ev,x))return false;if(y!==null&&!(da(z.ev)&&z.ev*100<=y+1e-9))return false;
+  if(a!==null&&!(z.quote>=a))return false;if(b!==null&&!(da(z.quote)&&z.quote<=b))return false;
+  if((f.mitq||!['beste','alle'].includes(f.buch))&&!z.q)return false;if(f.fav&&!fav[m.id])return false;
+  if(f.turniere&&!f.turniere.includes(tkey(m))||f.kats.length&&!f.kats.includes(katvon(m))||f.belag&&m.belag!==f.belag||f.runde&&m.runde!==f.runde)return false;
+  if(f.feld&&m.quali!==(f.feld==='quali'))return false;if(!imzeitraum(m.start,f,Date.now()))return false;
   if(f.uns&&!(f.uns==='mittel'?['niedrig','mittel']:[f.uns]).includes(m.unsicherheit))return false;
   if(f.qual&&!(m.qualitaet&&(f.qual==='mittel'?['hoch','mittel']:[f.qual]).includes(m.qualitaet.stufe)))return false;
-  if(f.rolle){const pm=m.p_markt;if(!da(pm))return false;const fav=(z.s?1-pm:pm)>=.5;if(fav!==(f.rolle==='fav'))return false}
-  if(f.such&&!`${m.a} ${m.b} ${m.turnier}`.toLowerCase().includes(f.such.toLowerCase()))return false;return true}
+  if(f.rolle){const pm=m.p_markt;if(!da(pm))return false;const g=(z.s?1-pm:pm)>=.5;if(g!==(f.rolle==='fav'))return false}
+  return!f.such||findet(f.such,m.a,m.b,m.turnier)}
+const WEITER=['methode','buch','qmin','qmax','belag','runde','modell','uns','qual','rolle'];
+const sichern=()=>lager.set('filter',f);
+function nach(){sichern();leiste();tabelle()}
 function filterfelder(){
-  const u=k=>[...new Set(D.begegnungen.map(m=>m[k]).filter(Boolean))].sort(),B=[...buecher()].filter(([i])=>darf({id:i}));
+  const u=k=>[...new Set([...D.begegnungen.map(m=>m[k]),f[k]].filter(Boolean))].sort(),B=[...buecher()].filter(([i])=>darf({id:i})),akt=document.activeElement?.id,pos=akt?.startsWith('f-')&&$('#felder').contains(document.activeElement)?document.activeElement.selectionStart:null;
   const sel=(k,t,o)=>`<label>${t}<select id="f-${k}">${o.map(([v,n])=>`<option value="${e(v)}"${f[k]===v?' selected':''}>${e(n)}</option>`).join('')}</select></label>`,
   inp=(k,t,p)=>`<label>${t}<input id="f-${k}" inputmode="decimal" value="${e(f[k])}" placeholder="${p}"></label>`,a=(k,n=x=>x)=>[['','Alle'],...u(k).map(x=>[x,n(x)])];
-  $('#felder').innerHTML=sel('methode','Berechnungsmethode',METH.map(([k,n])=>[k,n]))+inp('min','Mindest-Value in %','z. B. 7,5')+inp('max','Höchst-Value in %','unbegrenzt')+sel('buch','Buchmacher',[['beste','Beste Quote je Spieler'],['alle','Alle Buchmacher einzeln'],...B])+inp('qmin','Mindestquote','z. B. 1,50')+inp('qmax','Höchstquote','unbegrenzt')
-  +sel('turnier','Turnier',a('turnier'))+sel('kat','Turnierkategorie',a('kategorie'))+sel('feld','Feld',[['','Alle'],['haupt','Hauptfeld'],['quali','Qualifikation']])+sel('belag','Belag',a('belag',x=>BELAG[x]||x))+sel('runde','Runde',a('runde',runde))
-  +sel('std','Spielbeginn',[['','Beliebig'],...['6','12','24','48'].map(h=>[h,`in den nächsten ${h} Stunden`])])+sel('modell','Modell',[['21','v2.1 (Hauptmodell)'],['20','v2.0 (Vergleich)']])
+  $('#felder').innerHTML=sel('buch','Anzeige der Quoten',[['beste','Beste Quote je Spieler'],['alle','Alle Buchmacher einzeln'],...B])+inp('qmin','Mindestquote','z. B. 1,50')+inp('qmax','Höchstquote','unbegrenzt')
+  +sel('belag','Belag',a('belag',x=>BELAG[x]||x))+sel('runde','Runde',a('runde',runde))+sel('modell','Modell',[['21','v2.1 (Hauptmodell)'],['20','v2.0 (Vergleich)']])
   +sel('uns','Modellunsicherheit',[['','Alle'],['niedrig','nur niedrig'],['mittel','höchstens mittel'],['hoch','nur hoch']])+sel('qual','Datenqualität',[['','Alle'],['hoch','nur hoch'],['mittel','mindestens mittel'],['niedrig','nur niedrig']])
-  +sel('rolle','Favorit oder Außenseiter',[['','Beide'],['fav','Favoriten'],['aus','Außenseiter']])+`<label>Suche<input id="f-such" value="${e(f.such)}" placeholder="Spieler oder Turnier"></label>`;
-  for(const k in LEER){const el=$('#f-'+k);if(el){if(el.tagName==='SELECT'&&el.value!==f[k])f[k]=el.value=LEER[k];el.oninput=()=>{f[k]=el.value.trim();lager.set('filter',f);methoden();tabelle()}}}
+  +sel('rolle','Favorit oder Außenseiter',[['','Beide'],['fav','Favoriten'],['aus','Außenseiter']]);
+  for(const k in LEER){const el=$('#f-'+k);if(!el)continue;if($('#felder').contains(el)&&el.tagName==='SELECT'&&el.value!==f[k])f[k]=el.value=LEER[k];
+    el.oninput=()=>{f[k]=el.type==='datetime-local'||k==='such'?el.value:el.value.trim();if(k==='zeit'&&f.zeit!=='eigen')f.von=f.bis='';nach()}}
+  if(akt?.startsWith('f-')&&$('#felder').contains($('#'+akt))){$('#'+akt).focus();if(pos!==null)try{$('#'+akt).setSelectionRange(pos,pos)}catch{}}
+  leiste()}
+const buchstand=()=>buchEigen?'auswahl':!wahl?(de.an?'de':'alle'):wahl.length===1&&wahl[0]==='winamax_de'?'winamax':wahl.length===1&&wahl[0]==='pinnacle'&&!de.an?'pinnacle':'auswahl';
+const wertstand=()=>wertEigen||f.max!==''||!['','0','2','5','7,5','10','15','20'].includes(f.min)?'eigen':f.min;
+/* gleicht die Bedienelemente mit dem Zustand ab, ohne ein Feld neu zu bauen: Eingaben bleiben beim Aktualisieren erhalten */
+function leiste(){const K=kommend(),setz=(id,v)=>{const el=$(id);if(el.value!==v)el.value=v},an=(el,x)=>$(el).classList.toggle('an',!!x);
+  for(const k of['such','zeit','von','bis','min','max','feld'])setz('#f-'+k,f[k]);const w=wertstand(),b=buchstand();setz('#wv',w);setz('#bw',b);
+  $('#suchx').hidden=!f.such;$('#ezeit').hidden=f.zeit!=='eigen';$('#ewert').hidden=w!=='eigen';$('#nettot').hidden=!f.netto;
+  for(const k of['min','max'])$('#f-'+k).setAttribute('aria-invalid',f[k]!==''&&grenze(f[k])===null);for(const k of['qmin','qmax'])$('#f-'+k).setAttribute('aria-invalid',f[k]!==''&&zahl(f[k])===null);
+  an('#f-such',f.such);an('#f-zeit',f.zeit);an('#wv',w&&(f.min||f.max));an('#bw',b!=='alle');an('#tpop',f.turniere);an('#kpop',f.kats.length||f.feld);an('#f-feld',f.feld);
+  document.querySelectorAll('[data-an]').forEach(x=>x.setAttribute('aria-pressed',!!f[x.dataset.an]));const fz=K.filter(m=>fav[m.id]).length;$('#favz').textContent=fz?`(${fz})`:'';
+  const so=SORT.some(x=>x[0]===sort[0]&&x[1]===sort[1]),sp=SP.find(x=>x[0]===sort[0]);if(!so&&!sp)sort=['start',1];
+  $('#sortw').innerHTML=(so||!sp?'':`<option value="">Spalte ${e(sp[1].replace('\u00ad',''))} ${sort[1]>0?'aufsteigend':'absteigend'}</option>`)+SORT.map(([k,r,n],i)=>`<option value="${i}">${n}</option>`).join('');$('#sortw').value=so?String(SORT.findIndex(x=>x[0]===sort[0]&&x[1]===sort[1])):'';
+  /* Turniere aus den Daten; ausgewählte ohne anstehende Matches bleiben sichtbar, damit man sie abwählen kann */
+  const Z=new Map();K.forEach(m=>Z.set(tkey(m),(Z.get(tkey(m))||0)+1));(f.turniere||[]).forEach(k=>Z.has(k)||Z.set(k,0));const ts=glatt($('#tsuch').value),T=[...Z].sort((x,y)=>tname(x[0]).localeCompare(tname(y[0]),'de')),da1=f.turniere;
+  const hake=(el,h)=>{const a=document.activeElement,i=el.contains(a)?a.value:null,o=el.scrollTop;el.innerHTML=h;el.scrollTop=o;if(i!==null)[...el.querySelectorAll('input')].find(x=>x.value===i)?.focus()};
+  const zeile=(v,n,z,c)=>`<label><input type="checkbox" value="${e(v)}"${c?' checked':''}><span${z?'':' class="nix"'}>${e(n)}</span><span class="leise">${z}</span></label>`;
+  const TS=T.filter(([k])=>glatt(tname(k)).includes(ts));hake($('#tliste'),TS.map(([k,z])=>zeile(k,tname(k),z,!da1||da1.includes(k))).join('')||'<p class="leise">Kein Turnier gefunden.</p>');
+  $('#tsum').textContent=!da1?'Alle Turniere':da1.length===1?tname(da1[0]):da1.length?`${da1.length} Turniere`:'Keines ausgewählt';
+  const kz=k=>K.filter(m=>katvon(m)===k).length,KA=[...KATS,...new Set([...K.map(katvon),...f.kats].filter(k=>!KATS.includes(k)))];hake($('#kliste'),KA.map(k=>zeile(k,k,kz(k),f.kats.includes(k))).join(''));
+  const fn={quali:'Nur Qualifikation',haupt:'Nur Hauptfeld'}[f.feld];$('#ksum').textContent=[f.kats.length>2?`${f.kats.length} Kategorien`:f.kats.join(', '),fn].filter(Boolean).join(', ')||'Alle Kategorien';
   methoden();
-  $('#vorgaben').innerHTML=VOR.map(([n],i)=>`<button class="chip" type="button" data-i="${i}">${e(n)}</button>`).join('');
-  $('#vorgaben').onclick=ev=>{const i=ev.target.dataset.i;if(i===undefined)return;f={...LEER,modell:f.modell,methode:f.methode,...VOR[i][1]};lager.set('filter',f);if(f.min!=='')sort=['ev',-1];filterfelder();tabelle()}}
+  /* aktive Filter einzeln entfernbar */
+  const opt=id=>$(id).selectedOptions[0]?.textContent||'',zt=x=>x?`${x.slice(8,10)}.${x.slice(5,7)}. ${x.slice(11)}`:'';
+  const P=[f.such.trim()&&['such',`Suche: ${f.such.trim()}`],f.zeit&&['zeit',f.zeit==='eigen'?`Beginn ${[f.von&&'ab '+zt(f.von),f.bis&&'bis '+zt(f.bis)].filter(Boolean).join(' ')||'eigener Zeitraum'}`:opt('#f-zeit')],(f.min||f.max)&&['wert',w!=='eigen'?(w==='0'?'Positiver Value':'Value '+opt('#wv').toLowerCase()):`Value ${[f.min&&'ab '+f.min+' %',f.max&&'bis '+f.max+' %'].filter(Boolean).join(' ')}`],b!=='alle'&&(b!=='auswahl'||wahl||de.an)&&['buecher',b==='auswahl'?'Buchmacher: eigene Auswahl':opt('#bw')],
+    f.turniere&&['turniere',$('#tsum').textContent],(f.kats.length||f.feld)&&['kats',$('#ksum').textContent],f.fav&&['fav','Meine Favoriten'],f.mitq&&['mitq','Nur mit Quote'],f.netto&&['netto','Value nach Steuer'],
+    ...WEITER.filter(k=>f[k]!==LEER[k]).map(k=>[k,k==='methode'?'Methode '+METH.find(x=>x[0]===f.methode)?.[2]:k==='qmin'?'Quote ab '+f.qmin:k==='qmax'?'Quote bis '+f.qmax:k==='uns'?'Unsicherheit: '+opt('#f-uns'):k==='qual'?'Datenqualität: '+opt('#f-qual'):opt('#f-'+k)])].filter(Boolean);
+  const n=WEITER.filter(k=>f[k]!==LEER[k]).length;$('#faktiv').textContent=n?`(${n} aktiv)`:'';$('#fauf').textContent=P.length?`Filter (${P.length})`:'Filter';
+  $('#aktiv').hidden=!P.length;$('#aktiv').innerHTML=P.map(([k,t])=>`<button class="pille" type="button" data-weg-f="${k}" aria-label="${e(t)} entfernen">${e(t)} ×</button>`).join('')+'<button class="weg" type="button" data-weg-f="*">Alle Filter zurücksetzen</button>'}
+function buchwahl(v){buchEigen=v==='auswahl';if(v!=='auswahl'){if(v!=='winamax')de.an=v==='de';wahl=v==='winamax'?['winamax_de']:v==='pinnacle'?['pinnacle']:null;f.mitq=v==='winamax'||v==='pinnacle'?'1':'';if(!['beste','alle'].includes(f.buch))f.buch='beste';lager.set('de',de);lager.set('buecher',wahl)}else $('#wdet').open=true;
+  sichern();angebote();filterfelder();tabelle()}
+$('#wv').onchange=()=>{const v=$('#wv').value;wertEigen=v==='eigen';if(!wertEigen){f.min=v;f.max=''}nach();if(wertEigen)$('#f-min').focus()};
+$('#bw').onchange=()=>buchwahl($('#bw').value);
+$('#sortw').onchange=()=>{const x=SORT[$('#sortw').value];if(x&&$('#sortw').value!==''){sort=[x[0],x[1]];lager.set('sort',sort);leiste();tabelle()}};
+$('#suchx').onclick=()=>{f.such='';nach();$('#f-such').focus()};
+$('#fauf').onclick=()=>{const o=$('#fbox').classList.toggle('offen');$('#fauf').setAttribute('aria-expanded',o)};
+document.querySelectorAll('[data-an]').forEach(x=>x.onclick=()=>{const k=x.dataset.an;f[k]=f[k]?'':'1';nach()});
+$('#tsuch').oninput=()=>leiste();
+$('#tpop').onclick=ev=>{const a=ev.target.dataset.tAlle;if(a===undefined)return;f.turniere=a==='1'?null:[];nach()};
+$('#tliste').onchange=ev=>{const alle=[...new Set(kommend().map(tkey))],x=new Set(f.turniere||alle),v=ev.target.value;ev.target.checked?x.add(v):x.delete(v);f.turniere=alle.every(k=>x.has(k))&&x.size===alle.length?null:[...x];nach()};
+$('#kliste').onchange=ev=>{const x=new Set(f.kats),v=ev.target.value;ev.target.checked?x.add(v):x.delete(v);f.kats=[...x];nach()};
+$('#aktiv').onclick=ev=>{const k=ev.target.dataset.wegF;if(!k)return;if(k==='*'){f={...LEER,kats:[]};sort=['start',1];lager.set('sort',null);$('#tsuch').value='';wertEigen=false;return buchwahl('alle')}
+  if(k==='buecher')return buchwahl('alle');if(k==='wert'){f.min=f.max='';wertEigen=false}else if(k==='zeit')f.zeit=f.von=f.bis='';else if(k==='kats'){f.kats=[];f.feld=''}else f[k]=LEER[k];sichern();filterfelder();tabelle()};
+document.addEventListener('pointerdown',ev=>document.querySelectorAll('.pop details[open]').forEach(d=>d.contains(ev.target)||innerWidth<=820||(d.open=false)));
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')document.querySelectorAll('.pop details[open]').forEach(d=>{d.open=false;d.querySelector('summary').focus()})});
 function methoden(){const el=$('#methoden');el.innerHTML=METH.map(([k,n,x])=>`<button class="chip" type="button" data-m="${k}" title="${e(n)}" aria-pressed="${f.methode===k}">${e(x)}</button>`).join('');
-  el.onclick=ev=>{const k=ev.target.dataset.m;if(k===undefined)return;f.methode=k;lager.set('filter',f);$('#f-methode').value=k;methoden();tabelle()}}
+  el.onclick=ev=>{const k=ev.target.dataset.m;if(k===undefined)return;f.methode=k;nach();el.querySelector(`[data-m="${k}"]`)?.focus()}}
+function merkstern(id){const m=D.begegnungen.find(x=>x.id===id);if(fav[id])delete fav[id];else fav[id]=m?.start||new Date().toISOString();lager.set('fav',fav);leiste();tabelle();document.querySelector(`[data-f="${CSS.escape(id)}"]`)?.focus()}
 const SP=[['start','Beginn'],['turnier','Turnier'],['runde','Runde'],['match','Begegnung'],['sp','Bewerteter Spieler'],['ref','Referenz des Modells'],['buch','Bewertete Quote von'],['quote','Quote','r'],['fair','Faire Quote','r'],['mq','Mindest\u00adquote','r'],['p','Gewinn-Wkt.','r'],['ev','Value','r'],['sd','Unsicherheit'],['qp','Datenqualität'],['akt','Aktualisiert']];
 const stufe=(s,gutHoch)=>s?`<span class="st ${s==='mittel'?'m':(s==='hoch')===gutHoch?'':'s'}">${e(s)}</span>`:F;
 const val=v=>da(v)?`<span class="val ${v>=.1?'v3':v>=.05?'v2':v>.02?'v1':'v0'}">${pz(v,1,1)}</span>`:F;
 let sicht=[];
 function tabelle(){
-  const V=VOR.findIndex(([,x])=>JSON.stringify({...LEER,modell:f.modell,methode:f.methode,...x})===JSON.stringify({...LEER,...f}));document.querySelectorAll('.chip[data-i]').forEach((c,i)=>c.setAttribute('aria-pressed',i===V));
-  const n=Object.keys(LEER).filter(k=>f[k]!==LEER[k]).length;$('#faktiv').textContent=n?`(${n} aktiv)`:'';
-  const [k,r]=sort;sicht=zeilen().filter(passt).sort((x,y)=>{const a=x[k],b=y[k],l=v=>!da(v)||v==='';return l(a)-l(b)||(a<b?-r:a>b?r:0)||(x.start<y.start?-1:x.start>y.start?1:0)||x.m.id.localeCompare(y.m.id)||x.s-y.s});
-  const mz=new Set(sicht.map(z=>z.m.id)).size;$('#anzahl').textContent=mz===1?'1 Begegnung':`${mz} Begegnungen`;$('#erl').textContent=`${sicht.length} ${sicht.length===1?'Zeile':'Zeilen'}, je Spieler${[f.buch==='alle'?'Buchmacher':'',f.methode==='alle'?'Methode':''].filter(Boolean).map((x,i,a)=>(i===a.length-1?' und ':', ')+x).join('')} eine. Uhrzeiten in deutscher Zeit.`;
-  $('#tab thead').innerHTML='<tr>'+SP.map(([i,t,c])=>`<th class="${c||''}"${i===k?` aria-sort="${r>0?'ascending':'descending'}"`:''}><button type="button" data-k="${i}">${t}${i===k?(r>0?' ↑':' ↓'):''}</button></th>`).join('')+'</tr>';
+  const [k,r]=sort,text=['turnier','match','sp','buch','ref'].includes(k);sicht=zeilen().filter(passt).sort((x,y)=>{const a=x[k],b=y[k],l=v=>!da(v)||v==='';return l(a)-l(b)||(l(a)?0:text?r*String(a).localeCompare(String(b),'de'):a<b?-r:a>b?r:0)||(x.start<y.start?-1:x.start>y.start?1:0)||x.m.id.localeCompare(y.m.id)||x.s-y.s});
+  const mz=new Set(sicht.map(z=>z.m.id)).size,ges=kommend().length;$('#anzahl').textContent=`${mz} von ${ges} ${ges===1?'Match':'Matches'}`;$('#erl').textContent=`${sicht.length} ${sicht.length===1?'Zeile':'Zeilen'}, je Spieler${[f.buch==='alle'?'Buchmacher':'',f.methode==='alle'?'Methode':''].filter(Boolean).map((x,i,a)=>(i===a.length-1?' und ':', ')+x).join('')} eine. Uhrzeiten in deutscher Zeit.`;
+  $('#tab thead').innerHTML='<tr>'+SP.map(([i,t,c])=>`<th class="${c||''}"${i===k?` aria-sort="${r>0?'ascending':'descending'}"`:''}><button type="button" data-k="${i}">${i==='ev'&&f.netto?'Value n. Steuer':t}${i===k?(r>0?' ↑':' ↓'):''}</button></th>`).join('')+'</tr>';
   $('#tab tbody').innerHTML=sicht.slice(0,600).map((z,i)=>{const m=z.m,w=(z.ev>=.15||m.unsicherheit==='hoch'||m.qualitaet?.stufe==='niedrig'||z.q?.ausreisser),
-    zt=[zeit(m.start),e(m.turnier),e(runde(m.runde))+(m.quali?' <span class="warnz">Quali</span>':''),`<button class="match" type="button">${e(m.a)} – ${e(m.b)}</button>`,`<b>${e(z.sp)}</b>`,z.ref?`${z.me?`<span class="leise">${z.me}.</span> `:''}${e(z.ref)}`+(z.rp||z.me?'':'<br><span class="leise">ohne Pinnacle</span>'):F,z.q?e(z.q.name)+(z.q.eigen?`<br><span class="leise">eigene Eingabe${z.q.modus?', netto':''}</span>`:de.an&&dstatus(z.q)==='offen'?'<br><span class="warnz">nicht bestätigt</span>':''):`<span class="leise">${e(m.status!=='ok'?m.status:de.an?'keine deutsche Quote':wahl?'keine in deiner Auswahl':'keine aktuelle Quote')}</span>`,num(z.quote),num(z.fair),num(z.mq),da(z.p)?pz(z.p):da(z.po)?`<span title="Modell ohne Marktquote">${pz(z.po)}*</span>`:F,val(z.ev)+(w&&da(z.ev)?' <span class="warnz">prüfen</span>':''),stufe(m.unsicherheit,false),stufe(m.qualitaet?.stufe,true),z.akt?zeit(z.akt,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+`<br><span class="leise">${alter(z.akt)}</span>`:F];
+    zt=[zeit(m.start),e(m.turnier),e(runde(m.runde))+(m.quali?' <span class="warnz">Quali</span>':''),`<button class="stern" type="button" data-f="${e(m.id)}" aria-pressed="${!!fav[m.id]}" aria-label="${e(m.a)} – ${e(m.b)} als Favorit">${fav[m.id]?'★':'☆'}</button><button class="match" type="button">${e(m.a)} – ${e(m.b)}</button>`,`<b>${e(z.sp)}</b>`,z.ref?`${z.me?`<span class="leise">${z.me}.</span> `:''}${e(z.ref)}`+(z.rp||z.me?'':'<br><span class="leise">ohne Pinnacle</span>'):F,z.q?e(z.q.name)+(z.q.eigen?`<br><span class="leise">eigene Eingabe${z.q.modus?', netto':''}</span>`:de.an&&dstatus(z.q)==='offen'?'<br><span class="warnz">nicht bestätigt</span>':''):`<span class="leise">${e(m.status!=='ok'?m.status:de.an?'keine deutsche Quote':wahl?'keine in deiner Auswahl':'keine aktuelle Quote')}</span>`,num(z.quote),num(z.fair),num(z.mq),da(z.p)?pz(z.p):da(z.po)?`<span title="Modell ohne Marktquote">${pz(z.po)}*</span>`:F,val(z.ev)+(w&&da(z.ev)?' <span class="warnz">prüfen</span>':''),stufe(m.unsicherheit,false),stufe(m.qualitaet?.stufe,true),z.akt?zeit(z.akt,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+`<br><span class="leise">${alter(z.akt)}</span>`:F];
     return `<tr data-i="${i}">`+zt.map((t,j)=>`<td data-l="${SP[j][1]}" class="${SP[j][2]||''}${j===3?' breit':''}">${t}</td>`).join('')+'</tr>'}).join('');
-  const vs=zahl(f.min)??2,vb=sicht.filter(z=>da(z.ev)&&z.ev*100>vs),hv=sicht.filter(z=>da(z.ev)).reduce((x,y)=>!x||y.ev>x.ev?y:x,null),bq=sicht.filter(z=>da(z.quote)).length;
-  $('#kenn').innerHTML=`<div><b>${new Set(vb.map(z=>z.m.id+z.s)).size}</b><span>${new Set(vb.map(z=>z.m.id+z.s)).size===1?'Value Bet':'Value Bets'} über ${num(vs,vs%1?1:0)} %</span></div><div><b>${hv?pz(hv.ev,1,1):F}</b><span>${hv?`höchster Value: ${e(hv.sp)}, ${num(hv.quote)} bei ${e(hv.buch)}`:'höchster Value'}</span></div>`;
-  $('#leer').textContent=!sicht.length&&D.begegnungen.length&&(de.an||wahl)?(de.an?'Kein deutsches Angebot erfüllt diese Filter. Ohne Mindest-Value siehst du alle Begegnungen mit Mindestquote und kannst Quoten selbst eintragen.':'Keine Quote deiner ausgewählten Buchmacher erfüllt diese Filter.'):sicht.length?(sicht.length>600?'Nur die ersten 600 Zeilen werden gezeigt. Bitte Filter setzen. ':'')+(sicht.some(z=>!da(z.p)&&da(z.po))?'* Modell ohne Marktquote, ungenauer; daraus wird kein Value berechnet.':''):D.begegnungen.length?(f.methode&&D.begegnungen.every(m=>!m.varianten)?'Die Berechnungsmethoden erscheinen nach dem nächsten automatischen Lauf.':['1','2'].includes(f.methode)&&!D.begegnungen.some(m=>m.varianten?.pinnacle)?'Zurzeit liegt für keine Begegnung eine aktuelle Pinnacle-Quote vor.':f.methode==='4'&&!D.begegnungen.some(m=>m.varianten?.markt)?'Zurzeit gibt es außer Pinnacle nur Quoten von Marathonbet. Sie stehen unter Methode 3.':'Keine Begegnung erfüllt diese Filter. Ohne aktuelle Quote gibt es keinen Value.'):'Zurzeit stehen keine Begegnungen mit Termin an.';
-  const o=D.ohne_termin||[];$('#ohnetermin').innerHTML=o.length&&!f.min?`<details class="filter"><summary>${o.length} angesetzte Begegnungen noch ohne Termin</summary><ul style="padding-bottom:14px">${o.map(x=>`<li>${e(x.a)} – ${e(x.b)} <span class="leise">${e(x.turnier)}${da(x.p_ohne)?`, Modell ohne Quote: ${pz(x.p_ohne)} für ${e(x.a)}`:''}</span></li>`).join('')}</ul></details>`:'';
+  const g0=grenze(f.min),vs=g0===null||g0<0?2:g0,vb=sicht.filter(z=>reicht(z.ev,vs)),hv=sicht.filter(z=>da(z.ev)).reduce((x,y)=>!x||y.ev>x.ev?y:x,null),bq=sicht.filter(z=>da(z.quote)).length;
+  $('#kenn').innerHTML=`<div><b>${new Set(vb.map(z=>z.m.id+z.s)).size}</b><span>${new Set(vb.map(z=>z.m.id+z.s)).size===1?'Value Bet':'Value Bets'} ${vs?`ab ${num(vs,vs%1?1:0)} %`:'mit positivem Value'}</span></div><div><b>${hv?pz(hv.ev,1,1):F}</b><span>${hv?`höchster Value: ${e(hv.sp)}, ${num(hv.quote)} bei ${e(hv.buch)}`:'höchster Value'}</span></div>`;
+  $('#leer').textContent=!sicht.length&&f.fav&&!kommend().some(m=>fav[m.id])?'Noch keine anstehenden Favoriten. Tippe in der Liste auf den Stern neben einer Begegnung.':!sicht.length&&f.turniere&&!f.turniere.length?'Kein Turnier ausgewählt.':!sicht.length&&D.begegnungen.length&&(de.an||wahl)?(de.an?'Kein deutsches Angebot erfüllt diese Filter. Ohne Mindest-Value siehst du alle Begegnungen mit Mindestquote und kannst Quoten selbst eintragen.':'Keine Quote deiner ausgewählten Buchmacher erfüllt diese Filter.'):sicht.length?(sicht.length>600?'Nur die ersten 600 Zeilen werden gezeigt. Bitte Filter setzen. ':'')+(sicht.some(z=>!da(z.p)&&da(z.po))?'* Modell ohne Marktquote, ungenauer; daraus wird kein Value berechnet.':''):D.begegnungen.length?(f.methode&&D.begegnungen.every(m=>!m.varianten)?'Die Berechnungsmethoden erscheinen nach dem nächsten automatischen Lauf.':['1','2'].includes(f.methode)&&!D.begegnungen.some(m=>m.varianten?.pinnacle)?'Zurzeit liegt für keine Begegnung eine aktuelle Pinnacle-Quote vor.':f.methode==='4'&&!D.begegnungen.some(m=>m.varianten?.markt)?'Zurzeit gibt es außer Pinnacle nur Quoten von Marathonbet. Sie stehen unter Methode 3.':'Keine Begegnung erfüllt diese Filter. Ohne aktuelle Quote gibt es keinen Value.'):'Zurzeit stehen keine Begegnungen mit Termin an.';
+  const nurN=['such','turniere','modell','methode','netto','buch'],eng=Object.keys(LEER).some(k=>!nurN.includes(k)&&JSON.stringify(f[k])!==JSON.stringify(LEER[k])),o=(D.ohne_termin||[]).filter(x=>(!f.such||findet(f.such,x.a,x.b,x.turnier))&&(!f.turniere||f.turniere.some(k=>k.replace(QK,'')===x.turnier)));$('#ohnetermin').innerHTML=o.length&&!eng?`<details class="filter"><summary>${o.length} ${o.length===1?'angesetzte Begegnung':'angesetzte Begegnungen'} noch ohne Termin</summary><ul style="padding-bottom:14px">${o.map(x=>`<li>${e(x.a)} – ${e(x.b)} <span class="leise">${e(x.turnier)}${da(x.p_ohne)?`, Modell ohne Quote: ${pz(x.p_ohne)} für ${e(x.a)}`:''}</span></li>`).join('')}</ul></details>`:'';
   streu()}
-$('#tab').onclick=ev=>{const b=ev.target.closest('button[data-k]');if(b){const k=b.dataset.k;sort=sort[0]===k?[k,-sort[1]]:[k,['ev','p','quote','qp'].includes(k)?-1:1];return tabelle()}
+$('#tab').onclick=ev=>{const st=ev.target.closest('.stern');if(st)return merkstern(st.dataset.f);const b=ev.target.closest('button[data-k]');if(b){const k=b.dataset.k;sort=sort[0]===k?[k,-sort[1]]:[k,['ev','p','quote','qp'].includes(k)?-1:1];lager.set('sort',sort);leiste();return tabelle()}
   const t=ev.target.closest('tbody tr');if(t)location.hash=kid(sicht[t.dataset.i].m)};
 
 /* ---------- Diagramme ---------- */
